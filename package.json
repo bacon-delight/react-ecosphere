@@ -1,7 +1,7 @@
 {
 	"name": "react-ecosphere",
-	"version": "1.2.2",
-	"description": "Ecosphere Design System for React: the same blue-on-slate components, markup and stylesheet as vue-ecosphere.",
+	"version": "1.3.0",
+	"description": "Ecosphere Design System for React: an accessible UI component library for data-heavy apps, with data tables, charts, forms, design tokens and a dark theme. Same components and stylesheet as vue-ecosphere.",
 	"type": "module",
 	"license": "MIT",
 	"homepage": "https://ecosphere.dev/",
@@ -12,9 +12,18 @@
 	"bugs": "https://github.com/bacon-delight/react-ecosphere/issues",
 	"keywords": [
 		"react",
+		"react-components",
+		"component-library",
+		"ui-library",
+		"ui-components",
 		"design-system",
-		"components",
-		"ui",
+		"design-tokens",
+		"dark-mode",
+		"data-table",
+		"charts",
+		"accessibility",
+		"typescript",
+		"nextjs",
 		"ecosphere"
 	],
 	"main": "./dist/react-ecosphere.cjs",
@@ -62,6 +71,6 @@
 		"vite-plugin-dts": "^5.1.2",
 		"vitest": "^5.1.2",
 		"vue": "^3.5.47",
-		"vue-ecosphere": "1.2.2"
+		"vue-ecosphere": "1.3.0"
 	}
 }

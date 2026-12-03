@@ -3,6 +3,28 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.3.0 — 2026-12-04
+
+The stylesheet of [vue-ecosphere 1.3.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.3.0).
+No component API changed.
+
+### Added
+
+- **Dark theme.** Set `data-theme="dark"` on the root element, or `data-theme="auto"` to follow the
+  system setting. Every colour and elevation token has a dark value (`dark` in `tokens.json`).
+- Tokens `--border-hover`, `--scrollbar`, `--veil-surface` and `--scrim-blur`.
+
+### Changed
+
+- The scrims behind dialogs, drawers, the compose modal and confirmations blur the page behind
+  them, and the drawer's scrim covers the app shell's sidebar too.
+
+### Fixed
+
+- Avatars used as buttons or links no longer show the browser's button border.
+- Disabled phone, OTP and search fields read as disabled (grey ground, muted text).
+- A dialog without a body leaves space under its subtitle.
+
 ## 1.2.2 — 2026-12-03
 
 Pinned to vue-ecosphere 1.2.2.
