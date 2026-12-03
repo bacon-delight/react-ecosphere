@@ -49,6 +49,16 @@ export function renderReactServer(c: ParityCase): string {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const clickTarget = (c: ParityCase) => {
+	if (!c.click) return;
+	const el = document.querySelector<HTMLElement>(c.click);
+	if (!el) throw new Error(`${c.name}: nothing matches the click selector ${c.click}`);
+	el.click();
+};
+const snapshot = (c: ParityCase) => {
+	if (c.stripValueAttrs) document.querySelectorAll("input[value]").forEach((el) => el.removeAttribute("value"));
+	return document.body.innerHTML;
+};
 
 /** Mounts the Vue side in jsdom; returns document.body's HTML once it has settled, then unmounts. */
 export async function renderVueClient(c: ParityCase): Promise<string> {
@@ -57,9 +67,11 @@ export async function renderVueClient(c: ParityCase): Promise<string> {
 	const app = createApp(vueRoot(c));
 	app.mount(host);
 	await nextTick();
+	clickTarget(c);
+	await nextTick();
 	await sleep(c.waitMs ?? 60);
 	await nextTick();
-	const html = document.body.innerHTML;
+	const html = snapshot(c);
 	app.unmount();
 	document.body.innerHTML = "";
 	document.body.removeAttribute("style");
@@ -71,9 +83,12 @@ export async function renderReactClient(c: ParityCase): Promise<string> {
 	const { render, act } = await import("@testing-library/react");
 	const r = render(reactElement(c));
 	await act(async () => {
+		clickTarget(c);
+	});
+	await act(async () => {
 		await sleep(c.waitMs ?? 60);
 	});
-	const html = document.body.innerHTML;
+	const html = snapshot(c);
 	r.unmount();
 	document.body.innerHTML = "";
 	document.body.removeAttribute("style");

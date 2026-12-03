@@ -30,4 +30,8 @@ export interface ParityCase {
 	mode?: "server" | "client";
 	/** Client mode: how long to wait after mounting before comparing (default 60ms). */
 	waitMs?: number;
+	/** Client mode: a selector to click once mounted (in both packages), before waiting. */
+	click?: string;
+	/** Client mode: drop `value` attributes from inputs before comparing (React writes them for controlled inputs; Vue's v-model doesn't). */
+	stripValueAttrs?: boolean;
 }

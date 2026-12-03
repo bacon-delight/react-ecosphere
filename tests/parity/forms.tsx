@@ -56,27 +56,14 @@ const uploadStatus = (f: File) =>
 /**
  * Client-mode interaction, the same on both sides: once mounted, click `selector`; then drop the
  * `value` attributes React writes on controlled inputs (Vue's v-model sets the property only), so
- * the markup compares. Vue gets an `onVnodeMounted` hook, React a ref callback (the ref lands on
- * the component's input or root).
+ * the markup compares. The harness does both (`click`, `stripValueAttrs`), so no ref is needed and
+ * React 18 (where a function component without forwardRef gets no ref) behaves like React 19.
  */
-function clickAfterMount(selector: string): Pick<ParityCase, "vue" | "react" | "mode" | "waitMs"> {
-	const run = () => {
-		setTimeout(() => document.querySelector<HTMLElement>(selector)?.click(), 0);
-		setTimeout(() => document.querySelectorAll("input[value]").forEach((el) => el.removeAttribute("value")), 60);
-	};
-	return {
-		mode: "client",
-		waitMs: 100,
-		vue: { onVnodeMounted: run },
-		react: {
-			ref: (el: unknown) => {
-				if (el) run();
-			},
-		},
-	};
+function clickAfterMount(selector: string): Pick<ParityCase, "mode" | "waitMs" | "click" | "stripValueAttrs"> {
+	return { mode: "client", waitMs: 100, click: selector, stripValueAttrs: true };
 }
-function merge(c: ParityCase, extra: Pick<ParityCase, "vue" | "react" | "mode" | "waitMs">): ParityCase {
-	return { ...c, ...extra, vue: { ...c.vue, ...extra.vue }, react: { ...c.react, ...extra.react } };
+function merge(c: ParityCase, extra: Pick<ParityCase, "mode" | "waitMs" | "click" | "stripValueAttrs">): ParityCase {
+	return { ...c, ...extra };
 }
 
 export default [
