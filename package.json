@@ -1,0 +1,67 @@
+{
+	"name": "react-ecosphere",
+	"version": "1.1.0",
+	"description": "Ecosphere Design System for React: the same blue-on-slate components, markup and stylesheet as vue-ecosphere.",
+	"type": "module",
+	"license": "MIT",
+	"homepage": "https://ecosphere.dev/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/bacon-delight/react-ecosphere.git"
+	},
+	"bugs": "https://github.com/bacon-delight/react-ecosphere/issues",
+	"keywords": [
+		"react",
+		"design-system",
+		"components",
+		"ui",
+		"ecosphere"
+	],
+	"main": "./dist/react-ecosphere.cjs",
+	"module": "./dist/react-ecosphere.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/react-ecosphere.js",
+			"require": "./dist/react-ecosphere.cjs"
+		},
+		"./styles.css": "./dist/ecosphere.css",
+		"./tokens.json": "./dist/tokens.json",
+		"./package.json": "./package.json"
+	},
+	"sideEffects": [
+		"*.css"
+	],
+	"files": [
+		"dist",
+		"CHANGELOG.md"
+	],
+	"scripts": {
+		"build": "npm run type-check && npm run build:lib",
+		"build:lib": "vite build",
+		"type-check": "tsc --noEmit -p tsconfig.json",
+		"test": "vitest run",
+		"prepublishOnly": "npm run type-check && npm test && npm run build:lib"
+	},
+	"peerDependencies": {
+		"react": "^18.2.0 || ^19.0.0",
+		"react-dom": "^18.2.0 || ^19.0.0"
+	},
+	"devDependencies": {
+		"@testing-library/react": "^16.3.3",
+		"@types/jsdom": "^30.0.0",
+		"@types/node": "^22.20.7",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"jsdom": "^31.0.1",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"typescript": "~5.9.3",
+		"vite": "^8.4.1",
+		"vite-plugin-dts": "^5.1.2",
+		"vitest": "^5.1.2",
+		"vue": "^3.5.47",
+		"vue-ecosphere": "1.1.0"
+	}
+}

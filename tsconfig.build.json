@@ -1,0 +1,5 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": { "noEmit": false, "types": ["vite/client"] },
+	"include": ["src/lib/**/*.ts", "src/lib/**/*.tsx"]
+}
