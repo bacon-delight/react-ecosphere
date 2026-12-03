@@ -101,13 +101,7 @@ const reactToggle = (
 	</div>
 );
 
-/**
- * EcoAreaChart's area path references its gradient in a `style` (`fill:url(#…)`), which the shared
- * normalizer does not rename (it renames `url(#…)` in attributes only), so the generated ids differ.
- * These cases run in tests/charts.spec.tsx, which canonicalises that id before comparing. The
- * empty state (no gradient) runs in the shared harness below.
- */
-export const areaCases: ParityCase[] = [
+const areaCases: ParityCase[] = [
 	{ name: "basic, titles and unit", component: "EcoAreaChart", props: { labels: months, data: received, titles, unit: "requests", width: 900 } },
 	{ name: "measured fallback width", component: "EcoAreaChart", props: { labels: months, data: received, unit: "requests" } },
 	{ name: "small multiple, slot 5", component: "EcoAreaChart", props: { labels: months, data: [22, 19, 17, 18, 15, 13, 12, 11], small: true, title: "Blocked", seriesSlot: 5, unit: "blocked" } },
@@ -160,7 +154,8 @@ export default [
 	{ name: "empty", component: "EcoLineChart", props: { labels: months, series: [{ name: "A", values: [null, null] }], title: "Requests" } },
 	{ name: "client", component: "EcoLineChart", props: { labels: months, series: lines }, mode: "client" },
 
-	/* AreaChart: only the empty state here (see areaCases above). */
+	/* AreaChart */
+	...areaCases,
 	{ name: "empty", component: "EcoAreaChart", props: { labels: [], data: [], title: "Requests received", emptyText: "Nothing yet." } },
 	{ name: "empty small multiple", component: "EcoAreaChart", props: { labels: months, data: [], small: true, title: "Blocked" } },
 

@@ -61,7 +61,8 @@ function attribute(el: Element, name: string, value: string, id: (v: string) => 
 			.filter(Boolean)
 			.map((d) => {
 				const i = d.indexOf(":");
-				return `${d.slice(0, i).trim().toLowerCase()}:${d.slice(i + 1).trim().replace(/\s+/g, " ")}`;
+				const v = d.slice(i + 1).trim().replace(/\s+/g, " ").replace(/url\(\s*["']?#([^)"']+)["']?\s*\)/g, (_m, ref: string) => `url(#${id(ref)})`);
+				return `${d.slice(0, i).trim().toLowerCase()}:${v}`;
 			})
 			.sort();
 		return decls.join(";") || null;

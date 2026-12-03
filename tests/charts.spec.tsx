@@ -29,9 +29,6 @@ import {
 	thinByDistance,
 	thinEvery,
 } from "../src/lib/components/charts/utils";
-import { areaCases } from "./parity/charts";
-import { normalize } from "./parity/normalize";
-import { renderReactClient, renderReactServer, renderVueClient, renderVueServer } from "./parity/render";
 
 const months = ["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
 const received = [210, 248, 232, 301, 288, 344, 362, 410];
@@ -185,21 +182,6 @@ describe("EcoAreaChart", () => {
 		fireEvent.keyDown(get(w, ".chart__fig"), { key: "Escape" });
 		expect(all(w, "g.pt.on")).toHaveLength(0);
 		expect(onActiveChange.mock.calls).toEqual([[2], [null], [5], [null]]);
-	});
-
-	describe("parity with vue-ecosphere (gradient id canonicalised)", () => {
-		/* The shared normalizer renames url(#…) in attributes but not inside `style`. */
-		const canon = (html: string) => {
-			const id = /id="(area-grad-[^"]+)"/.exec(html)?.[1];
-			return normalize(id ? html.split(id).join("area-grad-x") : html);
-		};
-		it.each(areaCases.map((c) => [c.name, c] as const))("%s", async (_n, c) => {
-			const client = c.mode === "client";
-			const vue = canon(client ? await renderVueClient(c) : await renderVueServer(c));
-			const react = canon(client ? await renderReactClient(c) : renderReactServer(c));
-			expect(vue).toContain("area-grad-x");
-			expect(react).toBe(vue);
-		});
 	});
 });
 
