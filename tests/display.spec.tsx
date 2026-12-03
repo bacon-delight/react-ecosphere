@@ -191,3 +191,46 @@ describe("EcoPlanCard", () => {
 		expect(onChoose).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe("EcoMeter accessibility", () => {
+	it("exposes a bar as a named meter", () => {
+		const { container } = render(<EcoMeter value={61.4} aria-label="Profile complete" className="x" />);
+		const root = container.firstElementChild!;
+		const bar = container.querySelector(".bar")!;
+		expect(bar.getAttribute("role")).toBe("meter");
+		expect(bar.getAttribute("aria-valuenow")).toBe("61");
+		expect(bar.getAttribute("aria-valuemin")).toBe("0");
+		expect(bar.getAttribute("aria-valuemax")).toBe("100");
+		expect(bar.getAttribute("aria-valuetext")).toBe("61%");
+		expect(bar.getAttribute("aria-label")).toBe("Profile complete");
+		// The wrapper keeps className and other attributes, never the ARIA name.
+		expect(classes(root)).toContain("x");
+		expect(root.hasAttribute("aria-label")).toBe(false);
+	});
+
+	it("exposes a bar without its figure as a meter", () => {
+		const { container } = render(<EcoMeter value={140} showValue={false} aria-labelledby="row-3" />);
+		const el = container.firstElementChild!;
+		expect(el.getAttribute("role")).toBe("meter");
+		expect(el.getAttribute("aria-valuenow")).toBe("100");
+		expect(el.getAttribute("aria-labelledby")).toBe("row-3");
+	});
+
+	it("names a ring by its label", () => {
+		const { container } = render(<EcoMeter value={42} form="ring" label="Attendance" />);
+		const ring = container.querySelector(".ring")!;
+		expect(ring.getAttribute("role")).toBe("meter");
+		expect(ring.getAttribute("aria-valuenow")).toBe("42");
+		const id = ring.getAttribute("aria-labelledby")!;
+		expect(id).toBeTruthy();
+		expect(document.getElementById(id)?.textContent).toBe("Attendance");
+	});
+
+	it("exposes a ring without a label as a meter", () => {
+		const { container } = render(<EcoMeter value={7} form="ring" aria-label="Done" />);
+		const el = container.firstElementChild!;
+		expect(el.getAttribute("role")).toBe("meter");
+		expect(el.getAttribute("aria-valuenow")).toBe("7");
+		expect(el.getAttribute("aria-label")).toBe("Done");
+	});
+});

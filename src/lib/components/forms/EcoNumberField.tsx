@@ -1,6 +1,7 @@
 import { forwardRef, useState, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent } from "react";
 import { useControllableState } from "../../internal/useControllableState";
 import { useEcoId } from "../../hooks/useEcoId";
+import { describedBy } from "../../internal/forms-hooks";
 import { EcoField } from "./EcoField";
 import type { EcoFieldProps } from "./types";
 
@@ -21,21 +22,27 @@ export interface EcoNumberFieldProps
 	value?: number | null;
 	/** Initial number when uncontrolled. */
 	defaultValue?: number | null;
-	/** The number changed: `null` when the field is emptied; nothing while the text is not a number. */
+	/** The number changed: `null` when the field is emptied or its text is not a number. */
 	onChange?: (value: number | null) => void;
 }
 
+function clean(s: string) {
+	return s.trim().replace(/,/g, "");
+}
 function parse(s: string): number | null {
-	const t = s.trim().replace(/,/g, "");
-	if (t === "" || !/^-?\d*\.?\d+$/.test(t)) return null;
+	const t = clean(s);
+	if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return null;
 	return Number(t);
 }
 
 /**
  * NumberField — a figure you can edit (`input--num`, tabular figures), with optional steppers
- * and a unit inside the box. A text input with `inputMode="numeric"`, never `type="number"`.
- * Use the steppers only where a person nudges the value; they disable at the end of the range.
- * Say the range in the hint so the limit is known before the field refuses it.
+ * and a unit inside the box. A text input with `inputMode="numeric"` (`"decimal"` when `step` is
+ * fractional; pass `inputMode` to choose), never `type="number"`. While the box holds text that is
+ * not a number the value is `null` and the input is `aria-invalid`, so a form never saves a value
+ * the box does not show. Use the steppers only where a person nudges the value; they disable at
+ * the end of the range. A typed figure outside `min`/`max` is pulled back to the nearest bound when
+ * the field is left. Say the range in the hint so the limit is known before the field refuses it.
  */
 export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(function EcoNumberField(
 	{
@@ -61,6 +68,9 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 		className,
 		style,
 		onKeyDown,
+		onBlur,
+		inputMode: inputModeProp,
+		"aria-describedby": ariaDescribedby,
 		...rest
 	},
 	ref,
@@ -69,7 +79,6 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 	const autoId = useEcoId("nf");
 	const inputId = id ?? autoId;
 	const describedId = `${autoId}-d`;
-	const isInvalid = invalid || !!error;
 
 	const [text, setText] = useState(model == null ? "" : String(model));
 	/* watch(model): an outside change rewrites the text, unless it already says that number. */
@@ -79,21 +88,44 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 		if (parse(text) !== model) setText(model == null ? "" : String(model));
 	}
 
+	/* Text that is not a number and is not on its way to one ("-", "." while typing). */
+	const unparsable = (() => {
+		const t = clean(text);
+		return t !== "" && !/^-?\.?$/.test(t) && parse(t) == null;
+	})();
+	const isInvalid = invalid || !!error || unparsable;
+
 	const decimals = (String(step).split(".")[1] ?? "").length;
+	/** Touch keypad: the numeric pad has no decimal point, so a fractional step needs `decimal`. */
+	const inputMode = inputModeProp ?? (decimals > 0 ? "decimal" : "numeric");
 	const round = (n: number) => Number(n.toFixed(decimals));
 
 	function onInput(next: string) {
 		setText(next);
-		const n = parse(next);
-		if (n != null || next.trim() === "") setModel(n);
+		// Unparsable text clears the value rather than leaving the last valid number behind it.
+		setModel(parse(next));
+	}
+
+	function clamp(n: number) {
+		if (min != null) n = Math.max(min, n);
+		if (max != null) n = Math.min(max, n);
+		return n;
 	}
 
 	function nudge(dir: 1 | -1) {
 		if (disabled) return;
 		const base = model ?? min ?? 0;
-		let next = round(base + dir * step);
-		if (min != null) next = Math.max(min, next);
-		if (max != null) next = Math.min(max, next);
+		const next = clamp(round(base + dir * step));
+		setModel(next);
+		setText(String(next));
+	}
+
+	// Typing is left alone mid-entry ("1" on the way to "12" may sit below min); the bound applies
+	// once the person leaves the field, the way the steppers already respect it.
+	function leave() {
+		if (model == null) return;
+		const next = clamp(model);
+		if (next === model) return;
 		setModel(next);
 		setText(String(next));
 	}
@@ -121,16 +153,20 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 			id={inputId}
 			className="input input--num"
 			type="text"
-			inputMode="numeric"
+			inputMode={inputMode}
 			autoComplete="off"
 			value={text}
 			placeholder={placeholder}
 			disabled={disabled}
 			style={pad}
 			aria-invalid={isInvalid ? "true" : undefined}
-			aria-describedby={error || hint ? describedId : undefined}
+			aria-describedby={describedBy(error || hint ? describedId : undefined, ariaDescribedby)}
 			onChange={(e) => onInput(e.target.value)}
 			onKeyDown={onKey}
+			onBlur={(e) => {
+				onBlur?.(e);
+				leave();
+			}}
 		/>
 	);
 

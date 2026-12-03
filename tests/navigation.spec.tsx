@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { EcoDisclosure, EcoDisclosureGroup, EcoFilterChips, EcoPagination, EcoProgressSteps, EcoTabs, type EcoFilter, type EcoFilterValues } from "../src/lib";
+import { fakeLink } from "./fake-link";
 
 const classes = (el: Element | null) => Array.from(el?.classList ?? []);
 const wait = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));
@@ -469,5 +470,76 @@ describe("EcoDisclosure", () => {
 		fireEvent.click(two.querySelector("summary")!);
 		await wait(5);
 		expect([one.open, two.open]).toEqual([true, true]);
+	});
+});
+
+describe("EcoTabs routed (to + as)", () => {
+	const items = [
+		{ key: "summary", label: "Summary", to: "/accounts/7" },
+		{ key: "vehicles", label: "Vehicles", to: "/accounts/7/vehicles" },
+	];
+
+	it("renders each tab through the link component; the value marks the current one", () => {
+		const navigate = vi.fn();
+		const onChange = vi.fn();
+		const Link = fakeLink(navigate);
+		render(<EcoTabs as={Link} label="Account" value="vehicles" onChange={onChange} items={items} />);
+		const nav = screen.getByRole("navigation", { name: "Account" });
+		const links = Array.from(nav.querySelectorAll("a"));
+		expect(links.map((a) => a.getAttribute("href"))).toEqual(["/app/accounts/7", "/app/accounts/7/vehicles"]);
+		expect(links[1].getAttribute("aria-current")).toBe("page");
+		expect(links[0].hasAttribute("aria-current")).toBe(false);
+		fireEvent.click(links[0]);
+		expect(navigate).toHaveBeenCalledWith("/accounts/7");
+		expect(onChange).toHaveBeenCalledWith("summary");
+		// A modifier click opens a new tab: no view change here.
+		onChange.mockClear();
+		fireEvent.click(links[0], { ctrlKey: true });
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it("marks no tab current without a value (the route decides), and plain links without as", () => {
+		const Link = fakeLink(vi.fn());
+		const { container, rerender } = render(<EcoTabs as={Link} items={items} />);
+		expect(container.querySelector("[aria-current]")).toBeNull();
+		rerender(<EcoTabs items={items} />);
+		const links = Array.from(container.querySelectorAll("a"));
+		expect(links.map((a) => a.getAttribute("href"))).toEqual(["/accounts/7", "/accounts/7/vehicles"]);
+		expect(links[0].getAttribute("aria-current")).toBe("page");
+	});
+});
+
+describe("EcoProgressSteps links (to, as, reachable)", () => {
+	const steps = [
+		{ title: "Choose a supplier", to: "/new/supplier" },
+		{ title: "Upload", to: "/new/upload" },
+		{ title: "Map the columns", to: "/new/columns" },
+		{ title: "Check prices", to: "/new/check", reachable: true },
+		{ title: "Publish", href: "/new/publish" },
+	];
+
+	it("links complete steps and reachable upcoming ones, never the current step", () => {
+		const navigate = vi.fn();
+		const Link = fakeLink(navigate);
+		const { container } = render(<EcoProgressSteps horizontal label="New price list" as={Link} current={2} steps={steps} />);
+		const items = Array.from(container.querySelectorAll(".steps__item"));
+		const link = (i: number) => items[i].querySelector("a.steps__lnk");
+		expect(link(0)?.getAttribute("href")).toBe("/app/new/supplier");
+		expect(link(0)?.querySelector(".sr")?.textContent).toBe(" (complete)");
+		expect(link(2)).toBeNull(); // current
+		expect(items[2].getAttribute("aria-current")).toBe("step");
+		const reach = link(3)!;
+		expect(reach.getAttribute("href")).toBe("/app/new/check");
+		expect(reach.querySelector(".steps__mk")?.textContent).toBe("4");
+		expect(reach.querySelector(".sr")).toBeNull();
+		expect(link(4)).toBeNull(); // upcoming, not reachable
+		fireEvent.click(reach);
+		expect(navigate).toHaveBeenCalledWith("/new/check");
+	});
+
+	it("uses a string to as the href without a link component", () => {
+		const { container } = render(<EcoProgressSteps horizontal current={1} steps={steps} />);
+		expect(container.querySelector("a.steps__lnk")?.getAttribute("href")).toBe("/new/supplier");
+		expect(container.querySelectorAll("a.steps__lnk")).toHaveLength(2);
 	});
 });

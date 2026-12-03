@@ -10,6 +10,7 @@ import {
 	EcoRowItem,
 	EcoTable,
 	EcoTaskRow,
+	EcoTimeline,
 	EcoTreeTable,
 	EcoTreeView,
 } from "../src/lib";
@@ -719,5 +720,19 @@ describe("EcoTreeView", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Expand children for Hull" }));
 		fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 		expect(onRetry).toHaveBeenLastCalledWith(expect.objectContaining({ id: "hull" }));
+	});
+});
+
+describe("EcoTimeline trail status", () => {
+	const stage = (dot?: boolean) => ({ title: "Applied", status: { label: "Done", tone: "success" as const, dot } });
+
+	it("shows the badge dot by default, like every other data badge", () => {
+		const { container } = render(<EcoTimeline variant="trail" stages={[stage()]} />);
+		expect(container.querySelector(".badge .badge__dot")).not.toBeNull();
+	});
+
+	it("hides it when dot is false", () => {
+		const { container } = render(<EcoTimeline variant="trail" stages={[stage(false)]} />);
+		expect(container.querySelector(".badge .badge__dot")).toBeNull();
 	});
 });

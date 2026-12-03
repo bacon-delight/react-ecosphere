@@ -34,7 +34,7 @@ export function EcoTimeline({ variant = "group", groups, stages, label, level = 
 						<span className="tl__dot" aria-hidden="true"></span>
 						<div className="tl__top">
 							<Heading className="tl__st">{s.title}</Heading>
-							{s.status && <DataBadge badge={s.status} dot={!!s.status.dot} />}
+							{s.status && <DataBadge badge={s.status} dot={s.status.dot !== false} />}
 						</div>
 						{s.meta?.length ? (
 							<p className="tl__sh">

@@ -38,6 +38,11 @@ export interface EcoDialogProps {
 	note?: ReactNode;
 	/** Close on a scrim click (default true). */
 	dismissible?: boolean;
+	/**
+	 * Offer the implicit ways out: the × button, Escape and the scrim (default true). Set false for
+	 * a dialog that must be answered; only the footer's buttons (Cancel, `close` from `renderFooter`) close it.
+	 */
+	closable?: boolean;
 	closeLabel?: string;
 	/** Whether the dialog is open (controlled; v-model:open). */
 	open?: boolean;
@@ -64,6 +69,8 @@ export interface EcoDialogProps {
  * `btn--danger` in that position and its subtitle says what is lost.
  * While the commit runs, set `confirmLoading`: the commit button shows its spinner and the dialog
  * stays put (Cancel, ×, Escape and the scrim do nothing) until you close it or clear the flag.
+ * A dialog that must be answered (a consent gate, a required step) sets `closable` to false: no ×,
+ * and Escape and the scrim do nothing, so only the footer's own buttons close it.
  */
 export function EcoDialog({
 	title,
@@ -76,6 +83,7 @@ export function EcoDialog({
 	confirmLoading = false,
 	note,
 	dismissible = true,
+	closable = true,
 	closeLabel = "Close",
 	open: openProp,
 	defaultOpen = false,
@@ -96,6 +104,10 @@ export function EcoDialog({
 		setOpen(false);
 		onClose?.();
 	};
+	/* The implicit routes out (×, Escape, scrim) are offered only while the dialog is closable. */
+	const dismiss = () => {
+		if (closable) close();
+	};
 	const cancel = () => {
 		if (confirmLoading) return;
 		onCancel?.();
@@ -106,7 +118,7 @@ export function EcoDialog({
 		onConfirm?.();
 	};
 
-	const { rendered, shown } = useModalOverlay(open, panel, { onEscape: close, skipInitial: ".dlg__x" });
+	const { rendered, shown } = useModalOverlay(open, panel, { onEscape: dismiss, skipInitial: ".dlg__x" });
 
 	const hasNote = hasNode(note);
 	const hasFooter = !!renderFooter || !!confirmLabel;
@@ -115,7 +127,7 @@ export function EcoDialog({
 		<Portal>
 			{rendered && (
 				<>
-					<div className={cx("dlgscrim", { "is-open": shown })} onClick={() => dismissible && close()}></div>
+					<div className={cx("dlgscrim", { "is-open": shown })} onClick={() => dismissible && dismiss()}></div>
 					<div
 						ref={panel}
 						className={cx("dlg", { "is-open": shown, "dlg--wide": wide })}
@@ -129,9 +141,11 @@ export function EcoDialog({
 								{title}
 							</h2>
 							{hasNode(subtitle) && <p className="dlg__s">{subtitle}</p>}
-							<button className="iconbtn iconbtn--sm dlg__x" type="button" aria-label={closeLabel} disabled={confirmLoading} onClick={close}>
-								<i className="ri-close-line" aria-hidden="true"></i>
-							</button>
+							{closable && (
+								<button className="iconbtn iconbtn--sm dlg__x" type="button" aria-label={closeLabel} disabled={confirmLoading} onClick={close}>
+									<i className="ri-close-line" aria-hidden="true"></i>
+								</button>
+							)}
 						</div>
 						{children != null && <div className="dlg__body">{children}</div>}
 						{hasFooter && (

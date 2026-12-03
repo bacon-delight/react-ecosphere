@@ -41,6 +41,7 @@ const steps = [
 export default [
 	{ name: "tablist, page size, notify, counts, icons, disabled", component: "EcoTabs", props: { items, size: "page", label: "Views" }, vue: { modelValue: "scheduled" }, react: { value: "scheduled" } },
 	{ name: "unbound: the first enabled tab is active", component: "EcoTabs", props: { items: [{ key: "a", label: "A", disabled: true }, { key: "b", label: "B" }] } },
+	{ name: "string to without a router: links", component: "EcoTabs", props: { items: [{ key: "a", label: "A", to: "/a" }, { key: "b", label: "B", href: "/b" }], label: "Sections" }, vue: { modelValue: "b" }, react: { value: "b" } },
 	{ name: "links", component: "EcoTabs", props: { items: links, label: "Sections" }, vue: { modelValue: "people" }, react: { value: "people" } },
 	{ name: "links with a panel", component: "EcoTabs", props: { items: links }, vue: { modelValue: "billing" }, react: { value: "billing", renderPanel: ({ item }: { item: { label: string } }) => `Panel ${item.label}` }, vueSlots: { panel: (({ item }: { item: { label: string } }) => `Panel ${item.label}`) as never } },
 	/* One tab: the harness renames only ids that exist, and inactive tabs' aria-controls point at panels that are not rendered. */
@@ -86,6 +87,21 @@ export default [
 
 	{ name: "derived from current", component: "EcoProgressSteps", props: { steps, current: 1, label: "Catalogue import progress", note: "Steps run in order.", foot: "Started 9:41 AM." } },
 	{ name: "nothing started", component: "EcoProgressSteps", props: { steps } },
+	{
+		name: "horizontal, string to, reachable upcoming step",
+		component: "EcoProgressSteps",
+		props: {
+			horizontal: true,
+			label: "New price list",
+			current: 1,
+			steps: [
+				{ title: "Choose a supplier", to: "/new/supplier" },
+				{ title: "Upload", to: "/new/upload" },
+				{ title: "Check prices", to: "/new/check", reachable: true },
+				{ title: "Publish", href: "/new/publish" },
+			],
+		},
+	},
 	{
 		name: "explicit states",
 		component: "EcoProgressSteps",

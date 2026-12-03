@@ -18,6 +18,11 @@ export interface EcoAppShellProps extends HTMLAttributes<HTMLDivElement> {
 	sidebarLabel?: string;
 	/** Accessible name of the primary navigation. */
 	navLabel?: string;
+	/**
+	 * Element of the work area. `main` gives the screen its main landmark; pass `div` only
+	 * when `children` render their own `<main>`, so there is never more than one.
+	 */
+	contentTag?: "main" | "div";
 	/** Collapsed to the rail (controlled; v-model:rail). Mirrored onto `document.body` as `data-rail`. */
 	rail?: boolean;
 	defaultRail?: boolean;
@@ -57,6 +62,7 @@ export function EcoAppShell({
 	where,
 	sidebarLabel = "Main",
 	navLabel = "Primary",
+	contentTag = "main",
 	rail: railProp,
 	defaultRail = false,
 	onRailChange,
@@ -185,7 +191,7 @@ export function EcoAppShell({
 					{topbar ?? <p className="topbar__where">{where}</p>}
 					{topbarEnd}
 				</header>
-				<div className="work">{children}</div>
+				{contentTag === "div" ? <div className="work">{children}</div> : <main className="work">{children}</main>}
 			</div>
 		</>
 	);

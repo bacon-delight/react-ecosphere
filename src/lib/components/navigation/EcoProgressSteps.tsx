@@ -1,5 +1,6 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../internal/cx";
+import { linkTarget } from "../../internal/link";
 import type { EcoStep, EcoStepState } from "./types";
 
 export interface EcoProgressStepsProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
@@ -15,6 +16,11 @@ export interface EcoProgressStepsProps extends Omit<HTMLAttributes<HTMLElement>,
 	noteIcon?: string;
 	/** Footnote under the list (`steps__foot`): text or a node. */
 	foot?: ReactNode;
+	/**
+	 * Horizontal only: the link component for steps with a `to` (react-router's `Link`); such a
+	 * step renders it with its `to`. Without `as`, a string `to` becomes the anchor's `href`.
+	 */
+	as?: ElementType;
 }
 
 interface StateLook {
@@ -41,7 +47,9 @@ const LOOK: Record<EcoStepState, StateLook> = {
  * only the current step carries its description and live counts. `horizontal` lays the list
  * out as a compact numbered row for a multi-step form. It does not poll or infer anything:
  * derive each state from what the job recorded, and never show a percentage it did not measure.
- * Replaces the old Stepper.
+ * Replaces the old Stepper. In the horizontal row, a complete step with `href` or `to` links back
+ * to its page, and so does an upcoming step marked `reachable`; with `as` (your router's link
+ * component) a `to` step renders through it.
  */
 export function EcoProgressSteps({
 	steps,
@@ -51,14 +59,26 @@ export function EcoProgressSteps({
 	note,
 	noteIcon = "information-line",
 	foot,
+	as,
 	className,
 	...rest
 }: EcoProgressStepsProps) {
+	/**
+	 * Horizontal only: how a step links. A complete step links back with `href` or `to`; an upcoming
+	 * step only when it is `reachable`. The current step never links.
+	 */
+	const linkOf = (s: EcoStep, state: EcoStepState): "router" | "plain" | null => {
+		if (!(state === "done" || (state === "upcoming" && s.reachable))) return null;
+		if (s.to != null && as) return "router";
+		if (s.href || typeof s.to === "string") return "plain";
+		return null;
+	};
+
 	const rows = steps.map((s, i) => {
 		const state: EcoStepState = s.state ?? (current < 0 ? "upcoming" : i < current ? "done" : i === current ? "current" : "upcoming");
 		const look = LOOK[state];
 		const pct = s.total && s.total > 0 && s.done != null ? Math.min(100, Math.max(0, (s.done / s.total) * 100)) : null;
-		return { s, i, state, look, pct };
+		return { s, i, state, look, pct, link: linkOf(s, state) };
 	});
 
 	if (horizontal)
@@ -81,10 +101,20 @@ export function EcoProgressSteps({
 								className={cx("steps__item", { "steps__item--done": r.state === "done" })}
 								aria-current={r.look.isCurrent ? "step" : undefined}
 							>
-								{r.state === "done" && r.s.href ? (
-									<a className="steps__lnk" href={r.s.href}>
-										{done}
-									</a>
+								{r.link ? (
+									(() => {
+										const Link: ElementType = r.link === "router" ? (as as ElementType) : "a";
+										const target = r.link === "router" ? linkTarget(as, undefined, r.s.to) : { href: typeof r.s.to === "string" ? r.s.to : r.s.href };
+										return (
+											<Link className="steps__lnk" {...target}>
+												<span className="steps__mk" aria-hidden="true">
+													{r.state === "done" ? <i className="ri-check-line"></i> : r.i + 1}
+												</span>
+												<span className="steps__t">{r.s.title}</span>
+												{r.state === "done" && <span className="sr"> (complete)</span>}
+											</Link>
+										);
+									})()
 								) : r.state === "done" ? (
 									done
 								) : (

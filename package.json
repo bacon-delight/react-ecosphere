@@ -1,6 +1,6 @@
 {
 	"name": "react-ecosphere",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "Ecosphere Design System for React: the same blue-on-slate components, markup and stylesheet as vue-ecosphere.",
 	"type": "module",
 	"license": "MIT",
@@ -62,6 +62,6 @@
 		"vite-plugin-dts": "^5.1.2",
 		"vitest": "^5.1.2",
 		"vue": "^3.5.47",
-		"vue-ecosphere": "1.1.0"
+		"vue-ecosphere": "1.2.0"
 	}
 }

@@ -830,6 +830,113 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(onFilter).toHaveBeenCalledTimes(1);
 	});
 
+	it("passes attributes and handlers to the input, className to the wrapper", () => {
+		const seen: string[] = [];
+		const onSearch = vi.fn();
+		const { container } = render(
+			<EcoSearchField
+				value="ann"
+				label="Search people"
+				onSearch={onSearch}
+				id="people-q"
+				className="toolbar__q"
+				role="combobox"
+				aria-controls="people-list"
+				aria-expanded="true"
+				aria-activedescendant="people-opt-0"
+				aria-autocomplete="list"
+				onKeyDown={(e) => seen.push(e.key)}
+			/>,
+		);
+		const root = container.firstElementChild!;
+		expect(root.classList).toContain("toolbar__q");
+		expect(root.hasAttribute("id")).toBe(false);
+		expect(root.hasAttribute("role")).toBe(false);
+		const input = $<HTMLInputElement>("input");
+		expect(input.id).toBe("people-q");
+		expect(input.getAttribute("role")).toBe("combobox");
+		expect(input.getAttribute("aria-controls")).toBe("people-list");
+		expect(input.getAttribute("aria-expanded")).toBe("true");
+		expect(input.getAttribute("aria-activedescendant")).toBe("people-opt-0");
+		expect(input.getAttribute("aria-autocomplete")).toBe("list");
+		expect(input.classList).not.toContain("toolbar__q");
+		// Both handlers run: the parent's and the field's own Enter.
+		fireEvent.keyDown(input, { key: "Enter" });
+		expect(seen).toEqual(["Enter"]);
+		expect(onSearch).toHaveBeenCalledWith("ann");
+	});
+
+	it("leaves Enter and Escape to a parent handler that prevents the default", () => {
+		const onSearch = vi.fn();
+		const onClear = vi.fn();
+		render(<EcoSearchField defaultValue="ann" onSearch={onSearch} onClear={onClear} onKeyDown={(e) => e.preventDefault()} />);
+		fireEvent.keyDown($("input"), { key: "Enter" });
+		fireEvent.keyDown($("input"), { key: "Escape" });
+		expect(onSearch).not.toHaveBeenCalled();
+		expect(onClear).not.toHaveBeenCalled();
+		expect($<HTMLInputElement>("input").value).toBe("ann");
+	});
+
+	it("clears the value and marks the input invalid for text that is not a number", () => {
+		const h = withModel<number | null>(12, (v, set) => <EcoNumberField label="Price" value={v} onChange={set} />);
+		const input = $<HTMLInputElement>("input");
+		fireEvent.change(input, { target: { value: "12a" } });
+		expect(h.value).toBeNull();
+		expect(input.value).toBe("12a");
+		expect(input.getAttribute("aria-invalid")).toBe("true");
+		fireEvent.change(input, { target: { value: "1,250" } });
+		expect(h.value).toBe(1250);
+		expect(input.hasAttribute("aria-invalid")).toBe(false);
+		// On the way to a number: empty value, but not flagged while typing.
+		fireEvent.change(input, { target: { value: "-" } });
+		expect(h.value).toBeNull();
+		expect(input.hasAttribute("aria-invalid")).toBe(false);
+		fireEvent.change(input, { target: { value: "12." } });
+		expect(h.value).toBe(12);
+	});
+
+	it("uses a decimal keypad for fractional steps and keeps a passed inputMode", () => {
+		const { unmount } = render(<EcoNumberField defaultValue={3} />);
+		expect($("input").getAttribute("inputmode")).toBe("numeric");
+		unmount();
+		const frac = render(<EcoNumberField defaultValue={2.5} step={0.5} stepper />);
+		expect($("input").getAttribute("inputmode")).toBe("decimal");
+		frac.unmount();
+		render(<EcoNumberField defaultValue={18} inputMode="decimal" />);
+		expect($("input").getAttribute("inputmode")).toBe("decimal");
+	});
+
+	it("pulls a typed figure back into min/max when the field is left", () => {
+		const blurs: string[] = [];
+		const h = withModel<number | null>(10, (v, set) => <EcoNumberField value={v} onChange={set} min={1} max={40} onBlur={() => blurs.push("blur")} />);
+		const input = $<HTMLInputElement>("input");
+		fireEvent.change(input, { target: { value: "400" } });
+		expect(h.value).toBe(400); // not while typing
+		fireEvent.blur(input);
+		expect(h.value).toBe(40);
+		expect(input.value).toBe("40");
+		fireEvent.change(input, { target: { value: "0" } });
+		fireEvent.blur(input);
+		expect(h.value).toBe(1);
+		expect(input.value).toBe("1");
+		fireEvent.change(input, { target: { value: "25" } });
+		fireEvent.blur(input);
+		expect(h.value).toBe(25);
+		fireEvent.change(input, { target: { value: "" } });
+		fireEvent.blur(input);
+		expect(h.value).toBeNull();
+		expect(input.value).toBe("");
+		// The app's own blur handler still runs.
+		expect(blurs).toHaveLength(4);
+	});
+
+	it("leaves a typed figure alone on blur without bounds", () => {
+		const h = withModel<number | null>(3, (v, set) => <EcoNumberField value={v} onChange={set} />);
+		fireEvent.change($("input"), { target: { value: "-900" } });
+		fireEvent.blur($("input"));
+		expect(h.value).toBe(-900);
+	});
+
 	it("steps within bounds and disables at the end", () => {
 		const h = withModel<number | null>(299, (v, set) => <EcoNumberField value={v} onChange={set} min={5} max={300} stepper unit="sec" />);
 		fireEvent.click($(".stepper__b--up"));
@@ -845,10 +952,10 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(h.value).toBe(1200);
 		expect(input.value).toBe("1,200");
 		fireEvent.change(input, { target: { value: "1." } });
-		expect(h.value).toBe(1200);
+		expect(h.value).toBe(1);
 		fireEvent.keyDown(input, { key: "ArrowUp" });
-		expect(h.value).toBe(1200.5);
-		expect(input.value).toBe("1200.5");
+		expect(h.value).toBe(1.5);
+		expect(input.value).toBe("1.5");
 		fireEvent.change(input, { target: { value: "" } });
 		expect(h.value).toBeNull();
 		fireEvent.keyDown(input, { key: "ArrowDown" });
@@ -908,7 +1015,7 @@ describe("EcoPhoneField", () => {
 		expect(h.value).toBe("98765 43210");
 		fireEvent.click($(".phonefield__cc"));
 		expect($(".menu")).toBeNull();
-		expect($(".phonefield__cc").getAttribute("aria-expanded")).toBe("false");
+		expect($(".phonefield__cc").tagName).toBe("SPAN");
 	});
 });
 
@@ -979,5 +1086,63 @@ describe("EcoFileUpload", () => {
 		expect($(".upload__t").textContent).toBe("Drop to add 1 file");
 		fireEvent.dragLeave(panel);
 		expect(panel.classList).not.toContain("is-dragover");
+	});
+});
+
+describe("aria-describedby passed to a field", () => {
+	it("keeps the caller's ids on the control when the field has no hint or error", () => {
+		for (const ui of [
+			<EcoTextField label="Age" aria-describedby="age-note" />,
+			<EcoNumberField label="Age" aria-describedby="age-note" />,
+			<EcoTextarea label="Age" aria-describedby="age-note" />,
+		]) {
+			const { container, unmount } = render(ui);
+			expect(container.querySelector("input, textarea")!.getAttribute("aria-describedby")).toBe("age-note");
+			// Not leaked onto the field wrapper.
+			expect(container.querySelector(".field")!.hasAttribute("aria-describedby")).toBe(false);
+			unmount();
+		}
+		render(<EcoSwitch label="Email me" aria-describedby="sw-note" />);
+		expect($("input").getAttribute("aria-describedby")).toBe("sw-note");
+	});
+
+	it("merges the caller's ids after the field's own hint or error", () => {
+		const { rerender } = render(<EcoTextField label="Age" hint="In years." aria-describedby="age-note" />);
+		expect($("input").getAttribute("aria-describedby")).toBe(`${$(".field__hint").id} age-note`);
+		rerender(<EcoTextField label="Age" hint="In years." error="Enter your age in years." aria-describedby="age-note" />);
+		expect($("input").getAttribute("aria-describedby")).toBe(`${$(".field__err").id} age-note`);
+	});
+
+	it("merges them on a number field with a unit", () => {
+		render(<EcoNumberField label="Age" unit="years" hint="18 to 70." aria-describedby="age-note" />);
+		expect($("input").getAttribute("aria-describedby")).toBe(`${$(".field__hint").id} age-note`);
+	});
+});
+
+describe("EcoPhoneField dial code", () => {
+	it("shows a fixed dial code as text, out of the tab order, describing the number", () => {
+		const { container } = render(<EcoPhoneField value="98765 43210" code="+91" label="Mobile" hint="For alerts." />);
+		expect(container.querySelector("button")).toBeNull();
+		expect(container.querySelector("[aria-haspopup]")).toBeNull();
+		expect(container.querySelector('[role="menu"]')).toBeNull();
+		const cc = $(".phonefield__cc");
+		expect(cc.tagName).toBe("SPAN");
+		expect(cc.textContent).toBe("+91");
+		expect(cc.hasAttribute("tabindex")).toBe(false);
+		const ids = $("input").getAttribute("aria-describedby")!.split(" ");
+		expect(ids).toContain(cc.id);
+		expect(ids).toHaveLength(2);
+	});
+
+	it("keeps the dial-code menu trigger when there are codes to choose from", () => {
+		const onCodeChange = vi.fn();
+		render(<EcoPhoneField defaultCode="+91" codes={[{ code: "+91" }, { code: "+44" }]} label="Mobile" onCodeChange={onCodeChange} />);
+		const trigger = $("button.phonefield__cc");
+		expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+		expect(trigger.getAttribute("aria-label")).toBe("Dial code, currently +91");
+		expect($("input").hasAttribute("aria-describedby")).toBe(false);
+		fireEvent.click(trigger);
+		fireEvent.click($$(".menu__opt")[1]);
+		expect(onCodeChange).toHaveBeenLastCalledWith("+44");
 	});
 });

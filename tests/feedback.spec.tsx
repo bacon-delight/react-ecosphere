@@ -340,6 +340,55 @@ describe("EcoDialog", () => {
 
 /* ── Drawer ───────────────────────────────────────────────────────────────── */
 
+describe("EcoDialog closable", () => {
+	it("closable=false: no ×, Escape and the scrim do nothing, the footer still closes it", async () => {
+		const onClose = vi.fn();
+		function Host() {
+			const [open, setOpen] = useState(true);
+			return (
+				<>
+					<span className="state">{open ? "open" : "closed"}</span>
+					<EcoDialog
+						open={open}
+						onOpenChange={setOpen}
+						title="Before you continue"
+						closable={false}
+						onClose={onClose}
+						renderFooter={({ close }) => (
+							<button className="btn btn--primary" type="button" onClick={close}>
+								Continue
+							</button>
+						)}
+					>
+						Review the policies.
+					</EcoDialog>
+				</>
+			);
+		}
+		render(<Host />);
+		await flush();
+		expect(document.querySelector(".dlg__x")).toBeNull();
+		// Initial focus lands on the footer's own button, the only way on.
+		expect(document.activeElement?.textContent).toBe("Continue");
+		escape();
+		act(() => q<HTMLElement>(".dlgscrim").click());
+		await flush();
+		expect(q(".state").textContent).toBe("open");
+		expect(onClose).not.toHaveBeenCalled();
+		expect(document.querySelector(".dlg.is-open")).not.toBeNull();
+		act(() => q(".dlg__f .btn--primary").click());
+		await flush();
+		expect(q(".state").textContent).toBe("closed");
+		expect(onClose).toHaveBeenCalledOnce();
+	});
+
+	it("keeps the × by default", async () => {
+		render(<EcoDialog open title="Add a destination" />);
+		await flush();
+		expect(q(".dlg__x").getAttribute("aria-label")).toBe("Close");
+	});
+});
+
 describe("EcoDrawer", () => {
 	it("sets --drawer-w from width (px for numbers) and leaves the default alone", async () => {
 		const { rerender } = render(<EcoDrawer open title="Student" width={560} />);
@@ -722,6 +771,9 @@ describe("useToast", () => {
 		expect(els).toHaveLength(2);
 		// Newest first in the column-reverse stack.
 		expect(els[0].classList.contains("toast--danger")).toBe(true);
+		// The persistent list announces; the toasts inside it are not nested live regions.
+		expect(q(".toasts").getAttribute("aria-live")).toBe("polite");
+		els.forEach((el) => expect(el.hasAttribute("role")).toBe(false));
 		const ok = q(".toast--success");
 		expect(ok.querySelector(".toast__ico")!.classList.contains("ri-checkbox-circle-line")).toBe(true);
 		expect(ok.querySelector(".toast__t")!.textContent).toBe("Destination added");
@@ -775,6 +827,11 @@ describe("useToast", () => {
 		expect(onAction).toHaveBeenCalledOnce();
 		expect(onDismiss).toHaveBeenCalledOnce();
 		expect(q(".toast").getAttribute("role")).toBe("status");
+	});
+
+	it("EcoToast with live off is not a live region", () => {
+		render(<EcoToast title="Saved" live={false} />);
+		expect(q(".toast").hasAttribute("role")).toBe(false);
 	});
 });
 

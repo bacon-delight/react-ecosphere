@@ -33,10 +33,13 @@ export function EcoToaster({ to = "body" }: EcoToasterProps) {
 	};
 
 	return createPortal(
-		<div className="toasts">
+		/* The list is the live region: it is always in the page, so screen readers read each toast
+		   added to it. The toasts themselves are not live regions too. */
+		<div className="toasts" aria-live="polite" aria-relevant="additions text" aria-atomic="false">
 			{ordered.map((t) => (
 				<EcoToast
 					key={t.id}
+					live={false}
 					title={t.title}
 					description={t.description}
 					tone={t.tone}

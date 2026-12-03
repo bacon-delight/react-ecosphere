@@ -1,6 +1,6 @@
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/cx";
-import { filled } from "../../internal/forms-hooks";
+import { describedBy, filled } from "../../internal/forms-hooks";
 import { useControllableState } from "../../internal/useControllableState";
 import { useEcoId } from "../../hooks/useEcoId";
 
@@ -39,7 +39,7 @@ export interface EcoSwitchProps
  * `<input>`; `className` and `style` to the `<label>`.
  */
 export const EcoSwitch = forwardRef<HTMLInputElement, EcoSwitchProps>(function EcoSwitch(
-	{ label, hint, disabled, loading, size = "md", name, id, checked, defaultChecked = false, onChange, children, className, style, onClick, ...rest },
+	{ label, hint, disabled, loading, size = "md", name, id, checked, defaultChecked = false, onChange, children, className, style, onClick, "aria-describedby": ariaDescribedby, ...rest },
 	ref,
 ) {
 	const [model, setModel] = useControllableState(checked, defaultChecked, onChange);
@@ -72,7 +72,7 @@ export const EcoSwitch = forwardRef<HTMLInputElement, EcoSwitchProps>(function E
 					disabled={disabled}
 					aria-checked={model ? "true" : "false"}
 					aria-busy={busy ? "true" : undefined}
-					aria-describedby={hasHint ? hintId : undefined}
+					aria-describedby={describedBy(hasHint ? hintId : undefined, ariaDescribedby)}
 					onClick={onClick}
 				/>
 				<span className="switch__track" aria-hidden="true">

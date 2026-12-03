@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { EcoButton, EcoIconButton, EcoLink, EcoSplitButton } from "../src/lib";
+import { fakeLink } from "./fake-link";
 
 describe("EcoButton", () => {
 	it("renders the label, or children over it", () => {
@@ -105,5 +106,49 @@ describe("EcoSplitButton", () => {
 		expect(caret.getAttribute("aria-expanded")).toBe("true");
 		expect(onMenu).toHaveBeenCalledTimes(1);
 		expect(onOpenChange).toHaveBeenLastCalledWith(true);
+	});
+});
+
+describe("router destinations (to + as)", () => {
+	it("EcoButton renders through the link component, and as a button while disabled or loading", () => {
+		const navigate = vi.fn();
+		const Link = fakeLink(navigate);
+		const { rerender } = render(
+			<EcoButton variant="tertiary" as={Link} to="/requests" aria-current="page" icon="add-line">
+				Requests
+			</EcoButton>,
+		);
+		const a = screen.getByRole("link", { name: "Requests" });
+		expect(a.getAttribute("href")).toBe("/app/requests");
+		expect(a.className).toBe("btn btn--tertiary");
+		expect(a.getAttribute("aria-current")).toBe("page");
+		fireEvent.click(a);
+		expect(navigate).toHaveBeenCalledWith("/requests");
+		rerender(<EcoButton as={Link} to="/requests" loading>Requests</EcoButton>);
+		expect(screen.queryByRole("link")).toBeNull();
+		expect(screen.getByRole("button").getAttribute("aria-busy")).toBe("true");
+		rerender(<EcoButton as={Link} to="/requests" disabled>Requests</EcoButton>);
+		expect(screen.queryByRole("link")).toBeNull();
+	});
+
+	it("EcoButton: a string to without a link component is a plain link", () => {
+		render(<EcoButton to="/docs">Docs</EcoButton>);
+		expect(screen.getByRole("link").getAttribute("href")).toBe("/docs");
+	});
+
+	it("EcoLink renders through the link component, or a plain link for a string to", () => {
+		const navigate = vi.fn();
+		const Link = fakeLink(navigate);
+		const { rerender } = render(<EcoLink as={Link} to={{ path: "/plans" }} arrow>See plans</EcoLink>);
+		const a = screen.getByRole("link", { name: "See plans" });
+		expect(a.getAttribute("href")).toBe("/app/plans");
+		fireEvent.click(a);
+		expect(navigate).toHaveBeenCalledWith({ path: "/plans" });
+		rerender(<EcoLink to="/plans">See plans</EcoLink>);
+		expect(screen.getByRole("link").getAttribute("href")).toBe("/plans");
+		rerender(<EcoLink as={Link} to="/plans" disabled>See plans</EcoLink>);
+		const off = screen.getByText("See plans").closest("a")!;
+		expect(off.hasAttribute("href")).toBe(false);
+		expect(off.getAttribute("aria-disabled")).toBe("true");
 	});
 });
