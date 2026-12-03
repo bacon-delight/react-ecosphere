@@ -22,6 +22,11 @@ export interface EcoDialogProps {
 	subtitle?: ReactNode;
 	/** The commit button becomes `btn--danger`. */
 	danger?: boolean;
+	/**
+	 * The dialog interrupts to ask for a decision, like a confirmation (`role="alertdialog"`).
+	 * Screen readers then read the subtitle with the title as soon as it opens.
+	 */
+	alert?: boolean;
 	/** 720px panel for a two-column form (`dlg--wide`). */
 	wide?: boolean;
 	/** Commit button label. Omit to render no default footer buttons. */
@@ -76,6 +81,7 @@ export function EcoDialog({
 	title,
 	subtitle,
 	danger = false,
+	alert = false,
 	wide = false,
 	confirmLabel,
 	cancelLabel = "Cancel",
@@ -97,6 +103,9 @@ export function EcoDialog({
 	const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
 	const panel = useRef<HTMLDivElement>(null);
 	const titleId = useEcoId("dlg-t");
+	/* The subtitle describes the dialog, so it is read with the title rather than only when reached. */
+	const subtitleId = useEcoId("dlg-s");
+	const hasSubtitle = hasNode(subtitle);
 
 	/* Every user route out (×, Escape, scrim, Cancel) is held while the commit runs. */
 	const close = () => {
@@ -131,16 +140,21 @@ export function EcoDialog({
 					<div
 						ref={panel}
 						className={cx("dlg", { "is-open": shown, "dlg--wide": wide })}
-						role="dialog"
+						role={alert ? "alertdialog" : "dialog"}
 						aria-modal="true"
 						aria-labelledby={titleId}
+						aria-describedby={hasSubtitle ? subtitleId : undefined}
 						tabIndex={-1}
 					>
 						<div className="dlg__h">
 							<h2 id={titleId} className="dlg__t">
 								{title}
 							</h2>
-							{hasNode(subtitle) && <p className="dlg__s">{subtitle}</p>}
+							{hasSubtitle && (
+								<p id={subtitleId} className="dlg__s">
+									{subtitle}
+								</p>
+							)}
 							{closable && (
 								<button className="iconbtn iconbtn--sm dlg__x" type="button" aria-label={closeLabel} disabled={confirmLoading} onClick={close}>
 									<i className="ri-close-line" aria-hidden="true"></i>

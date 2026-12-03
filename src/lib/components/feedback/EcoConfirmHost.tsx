@@ -18,6 +18,7 @@ interface View {
  * body: the title asks, the subtitle says what happens (for a deletion, what is lost), and the
  * commit button names the consequence. Mount it once near the root of the app, beside `EcoToaster`.
  * Use it for yes-or-no decisions only; a decision that needs input is an `EcoDialog` of its own.
+ * It is an `alertdialog`, described by its text, so the consequence is read out as it opens.
  */
 export function EcoConfirmHost() {
 	const [id] = useState(() => Symbol("eco-confirm-host"));
@@ -93,6 +94,7 @@ export function EcoConfirmHost() {
 			open={open}
 			title={active.title}
 			subtitle={active.text}
+			alert
 			danger={!!active.danger}
 			confirmLabel={active.confirmLabel}
 			cancelLabel={active.cancelLabel}

@@ -67,7 +67,9 @@ export const EcoCheckbox = forwardRef<HTMLInputElement, EcoCheckboxProps>(functi
 					</span>
 				</span>
 			) : (
-				<span className="checkbox__b">{children ?? label}</span>
+				<span className="checkbox__b">
+					<span>{children ?? label}</span>
+				</span>
 			)}
 		</label>
 	);

@@ -1189,3 +1189,24 @@ describe("forms fixes (1.2.1)", () => {
 		expect(b.querySelector("button.selbtn")!.id).toBe(by);
 	});
 });
+
+describe("inline labels (1.2.2)", () => {
+	// The body is a flex column (label over hint). Children placed straight in it made every
+	// inline child a row of its own: "I agree to the / Terms / and / Privacy Policy".
+	it.each([
+		["EcoCheckbox", ".checkbox__b"],
+		["EcoSwitch", ".switch__b"],
+	])("%s keeps a label with inline links in one flow", (name, body) => {
+		const label = (
+			<>
+				I agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>
+			</>
+		);
+		const { container } = render(name === "EcoCheckbox" ? <EcoCheckbox>{label}</EcoCheckbox> : <EcoSwitch>{label}</EcoSwitch>);
+		const b = container.querySelector(body)!;
+		expect(b.children).toHaveLength(1);
+		expect(b.children[0].tagName).toBe("SPAN");
+		expect(b.children[0].querySelectorAll("a")).toHaveLength(2);
+		expect(b.textContent).toBe("I agree to the Terms and Privacy Policy");
+	});
+});
