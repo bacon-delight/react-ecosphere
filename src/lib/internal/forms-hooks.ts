@@ -44,3 +44,12 @@ export function useOnChange<T>(value: T, cb: (value: T, previous: T) => void): v
 export function filled(node: ReactNode): boolean {
 	return node !== undefined && node !== null && node !== false && node !== "" && node !== true;
 }
+
+/**
+ * A control's `aria-describedby`: the field's own hint or error id, then any ids the caller passed
+ * (vue-ecosphere's `describedBy` from `useFieldAttrs`). The caller's ids are merged, not replaced.
+ */
+export function describedBy(own: string | undefined, passed: string | undefined): string | undefined {
+	const ids = [own, passed].filter((v) => typeof v === "string" && v.trim()).join(" ");
+	return ids || undefined;
+}

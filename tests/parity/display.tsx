@@ -87,6 +87,7 @@ export default [
 
 	{ name: "bar with figure", component: "EcoMeter", props: { value: 61, state: "warn" } },
 	{ name: "bar clamps and rounds", component: "EcoMeter", props: { value: 33.6 } },
+	{ name: "bar named by aria-label", component: "EcoMeter", props: { value: 40, "aria-label": "Profile complete" } },
 	{ name: "bare bar", component: "EcoMeter", props: { value: 140, showValue: false, state: "bad" } },
 	{ name: "ring", component: "EcoMeter", props: { value: 92, form: "ring", state: "ok" } },
 	{ name: "ring with label", component: "EcoMeter", props: { value: -5, form: "ring", label: "Attendance" } },

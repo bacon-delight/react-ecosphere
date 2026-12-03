@@ -1,8 +1,10 @@
-import { forwardRef, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from "react";
+import { forwardRef, type ButtonHTMLAttributes, type ElementType, type MouseEvent, type ReactNode, type Ref } from "react";
 import { cx } from "../../internal/cx";
 import { EcoIcon } from "../general/EcoIcon";
 import { EcoSpinner } from "../feedback/EcoSpinner";
+import { linkTarget } from "../../internal/link";
 import type { IconName } from "../../types";
+import type { NavTarget } from "../layout/types";
 
 export interface EcoButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "onClick"> {
 	variant?: "primary" | "secondary" | "tertiary" | "danger" | "onfill" | "ghostfill";
@@ -25,6 +27,19 @@ export interface EcoButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
 	loading?: boolean;
 	/** Render as a link. */
 	href?: string;
+	/**
+	 * A router destination, passed as `to` to the `as` component (react-router's `Link`).
+	 * Without `as`, a string `to` becomes the anchor's `href`. A disabled or loading button still
+	 * renders a `<button>`.
+	 */
+	to?: NavTarget;
+	/**
+	 * The link component for client-side routing, e.g. react-router's `Link` (with `to`) or
+	 * Next.js's `Link` (with `href`). It receives the props the plain `<a>` gets (`className`,
+	 * `href` or `to`, `onClick`, the ref, other attributes such as `aria-current`) and must render
+	 * an `<a>`. Omit it for a plain anchor.
+	 */
+	as?: ElementType;
 	onClick?: (event: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
 	children?: ReactNode;
 }
@@ -35,21 +50,27 @@ export interface EcoButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
  * Name the consequence on a destructive button: "Delete request", never "OK".
  * While its action runs, set `loading`: the leading icon becomes a spinner, the label stays
  * (so the width barely moves), the variant keeps its colour and clicks are ignored.
+ * Pass `to` with your router's link component as `as` to navigate client-side, or `href` for a
+ * plain link. The router decides the current page: pass `aria-current="page"` yourself (a tertiary
+ * button shows it, so a row of them works as a topbar).
  */
 export const EcoButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, EcoButtonProps>(function EcoButton(
-	{ variant = "secondary", size = "md", wide, icon, iconEnd, label, type = "button", disabled, loading, href, className, onClick, children, ...rest },
+	{ variant = "secondary", size = "md", wide, icon, iconEnd, label, type = "button", disabled, loading, href, to, as, className, onClick, children, ...rest },
 	ref,
 ) {
 	const classes = cx("btn", `btn--${variant}`, { "btn--sm": size === "sm", "btn--wide": wide, "is-loading": loading && !disabled }, className);
 	const content = children ?? label;
-	if (href && !disabled && !loading)
+	const target = linkTarget(as, href, to);
+	if (!disabled && !loading && (as ? href !== undefined || to != null : target.href)) {
+		const Link: ElementType = as ?? "a";
 		return (
-			<a ref={ref as Ref<HTMLAnchorElement>} className={classes} href={href} {...(rest as object)} onClick={onClick}>
+			<Link ref={ref as Ref<HTMLAnchorElement>} className={classes} {...target} {...(rest as object)} onClick={onClick}>
 				{icon && <EcoIcon name={icon} />}
 				{content}
 				{iconEnd && <EcoIcon name={iconEnd} className="arr" />}
-			</a>
+			</Link>
 		);
+	}
 	return (
 		<button
 			ref={ref as Ref<HTMLButtonElement>}

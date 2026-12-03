@@ -35,6 +35,7 @@ const slots = [
 
 export default [
 	{ name: "default lockup", component: "EcoAppShell" },
+	{ name: "content tag div", component: "EcoAppShell", props: { contentTag: "div" } },
 	{
 		name: "brand, suffix, where, rail, open, attributes on main",
 		component: "EcoAppShell",

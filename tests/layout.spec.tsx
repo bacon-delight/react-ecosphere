@@ -395,3 +395,23 @@ describe("EcoMasthead", () => {
 		pane.remove();
 	});
 });
+
+describe("EcoAppShell work area", () => {
+	it("renders the work area as the main landmark, or a div when the children bring their own", () => {
+		const { container, unmount } = render(
+			<EcoAppShell>
+				<p>Content</p>
+			</EcoAppShell>,
+		);
+		expect(container.querySelector("main.work p")?.textContent).toBe("Content");
+		expect(container.querySelectorAll("main")).toHaveLength(1);
+		unmount();
+		const d = render(
+			<EcoAppShell contentTag="div">
+				<main>Own</main>
+			</EcoAppShell>,
+		);
+		expect(d.container.querySelector("div.work")).not.toBeNull();
+		expect(d.container.querySelectorAll("main")).toHaveLength(1);
+	});
+});

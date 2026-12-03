@@ -1,5 +1,6 @@
 import { forwardRef, type TextareaHTMLAttributes } from "react";
 import { cx } from "../../internal/cx";
+import { describedBy } from "../../internal/forms-hooks";
 import { useControllableState } from "../../internal/useControllableState";
 import { useEcoId } from "../../hooks/useEcoId";
 import { EcoField } from "./EcoField";
@@ -26,7 +27,7 @@ export interface EcoTextareaProps
  * it turns `is-over` past the limit and the fix goes in the error beside it.
  */
 export const EcoTextarea = forwardRef<HTMLTextAreaElement, EcoTextareaProps>(function EcoTextarea(
-	{ label, required, hint, error, invalid, first, disabled, id, placeholder, size = "md", maxLength, value, defaultValue = "", onChange, className, style, ...rest },
+	{ label, required, hint, error, invalid, first, disabled, id, placeholder, size = "md", maxLength, value, defaultValue = "", onChange, className, style, "aria-describedby": ariaDescribedby, ...rest },
 	ref,
 ) {
 	const [model, setModel] = useControllableState(value, defaultValue, onChange);
@@ -70,7 +71,7 @@ export const EcoTextarea = forwardRef<HTMLTextAreaElement, EcoTextareaProps>(fun
 				placeholder={placeholder}
 				disabled={disabled}
 				aria-invalid={isInvalid ? "true" : undefined}
-				aria-describedby={error || hint ? describedId : undefined}
+				aria-describedby={describedBy(error || hint ? describedId : undefined, ariaDescribedby)}
 			></textarea>
 		</EcoField>
 	);

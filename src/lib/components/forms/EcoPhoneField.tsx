@@ -44,6 +44,8 @@ const NO_CODES: EcoDialCode[] = [];
  * what a valid number looks like in that country.
  * `value` is the number, `code` the dial code; `codes` fills the dial-code menu. The ref goes to
  * the number `<input>`; other attributes to the field.
+ * Without `codes` the dial code is plain text (not a button, not in the tab order) and the number
+ * is described by it, so a fixed code is read out but never offered as a control that does nothing.
  */
 export const EcoPhoneField = forwardRef<HTMLInputElement, EcoPhoneFieldProps>(function EcoPhoneField(
 	{
@@ -75,7 +77,11 @@ export const EcoPhoneField = forwardRef<HTMLInputElement, EcoPhoneFieldProps>(fu
 	const inputId = id ?? autoId;
 	const describedId = `${autoId}-d`;
 	const menuId = `${autoId}-m`;
+	const codeId = `${autoId}-cc`;
 	const isInvalid = invalid || !!error;
+	/* With no codes to choose from the dial code is fixed: text, not a trigger. */
+	const fixed = !codes.length;
+	const describedBy = [fixed ? codeId : null, error || hint ? describedId : null].filter(Boolean).join(" ") || undefined;
 
 	const [open, setOpen] = useState(false);
 	const root = useRef<HTMLDivElement>(null);
@@ -133,21 +139,27 @@ export const EcoPhoneField = forwardRef<HTMLInputElement, EcoPhoneFieldProps>(fu
 		<EcoField {...rest} label={label} required={required} hint={hint} error={error} first={first} htmlFor={inputId} describedId={describedId}>
 			<div ref={root} style={{ position: "relative" }}>
 				<span className="phonefield" aria-invalid={isInvalid ? "true" : undefined}>
-					<button
-						ref={trigger}
-						className="phonefield__cc"
-						type="button"
-						aria-haspopup="menu"
-						aria-expanded={open ? "true" : "false"}
-						aria-controls={codes.length ? menuId : undefined}
-						aria-label={`Dial code, currently ${code}`}
-						disabled={disabled}
-						onClick={toggle}
-						onKeyDown={onTriggerKey}
-					>
-						{code}
-						<i className="ri-arrow-down-s-line" aria-hidden="true"></i>
-					</button>
+					{fixed ? (
+						<span id={codeId} className="phonefield__cc phonefield__cc--fixed">
+							{code}
+						</span>
+					) : (
+						<button
+							ref={trigger}
+							className="phonefield__cc"
+							type="button"
+							aria-haspopup="menu"
+							aria-expanded={open ? "true" : "false"}
+							aria-controls={menuId}
+							aria-label={`Dial code, currently ${code}`}
+							disabled={disabled}
+							onClick={toggle}
+							onKeyDown={onTriggerKey}
+						>
+							{code}
+							<i className="ri-arrow-down-s-line" aria-hidden="true"></i>
+						</button>
+					)}
 					<span className="phonefield__sep" aria-hidden="true"></span>
 					<input
 						ref={ref}
@@ -162,7 +174,7 @@ export const EcoPhoneField = forwardRef<HTMLInputElement, EcoPhoneFieldProps>(fu
 						disabled={disabled}
 						aria-label={label ? undefined : numberLabel}
 						aria-invalid={isInvalid ? "true" : undefined}
-						aria-describedby={error || hint ? describedId : undefined}
+						aria-describedby={describedBy}
 					/>
 				</span>
 				{codes.length > 0 && (

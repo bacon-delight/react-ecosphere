@@ -4,6 +4,8 @@ export default [
 	{ name: "primary with icon", component: "EcoButton", props: { variant: "primary", icon: "add-line" }, children: "New request" },
 	{ name: "label prop, small danger", component: "EcoButton", props: { variant: "danger", size: "sm", label: "Revoke access" } },
 	{ name: "wide tertiary", component: "EcoButton", props: { variant: "tertiary", wide: true }, children: "Cancel" },
+	{ name: "string to without a router: plain link", component: "EcoButton", props: { to: "/docs", iconEnd: "arrow-right-line" }, children: "Docs" },
+	{ name: "to while loading: a button", component: "EcoButton", props: { to: "/docs", loading: true }, children: "Docs" },
 	{ name: "trailing arrow", component: "EcoButton", props: { variant: "onfill", iconEnd: "arrow-right-line" }, children: "Message them" },
 	{ name: "disabled", component: "EcoButton", props: { variant: "primary", icon: "add-line", disabled: true }, children: "New request" },
 	{ name: "loading", component: "EcoButton", props: { variant: "primary", icon: "save-line", loading: true }, children: "Save changes" },
@@ -23,6 +25,7 @@ export default [
 	{ name: "disabled", component: "EcoIconButton", props: { label: "Delete", icon: "delete-bin-line", disabled: true } },
 
 	{ name: "button link", component: "EcoLink", children: "Mark all as read" },
+	{ name: "string to without a router: plain link", component: "EcoLink", props: { to: "/plans", arrow: true, label: "See plans" } },
 	{ name: "anchor, underlined, arrow", component: "EcoLink", props: { href: "/all", underline: true, arrow: true, label: "View all" } },
 	{ name: "disabled anchor", component: "EcoLink", props: { href: "/all", disabled: true }, children: "View all" },
 	{ name: "disabled button", component: "EcoLink", props: { disabled: true }, children: "Undo" },

@@ -1,8 +1,9 @@
-import { forwardRef, useImperativeHandle, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { forwardRef, useImperativeHandle, useRef, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../../internal/cx";
 import { useControllableState } from "../../internal/useControllableState";
 
-export interface EcoSearchFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue" | "children"> {
+export interface EcoSearchFieldProps
+	extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "defaultValue" | "value" | "children" | "type" | "placeholder" | "disabled"> {
 	variant?: "search" | "finder";
 	placeholder?: string;
 	/** Accessible name of the input. */
@@ -35,7 +36,10 @@ export interface EcoSearchFieldProps extends Omit<HTMLAttributes<HTMLDivElement>
 /**
  * SearchField — `search` is the full-width page bar; `finder` is the compact one that sits in a
  * toolbar and carries its own filter button. The clear button shows only while there is a value.
- * Enter calls `onSearch`; Escape clears. The ref goes to the `<input>`.
+ * Enter calls `onSearch`; Escape clears. The ref goes to the `<input>`. Other attributes (id, role,
+ * aria-*, handlers) go to the `<input>` too, so the field can be the input of a combobox;
+ * `className` and `style` stay on the wrapper. An `onKeyDown` you pass runs first: call
+ * `preventDefault()` to keep Enter or Escape for yourself.
  */
 export const EcoSearchField = forwardRef<HTMLInputElement, EcoSearchFieldProps>(function EcoSearchField(
 	{
@@ -56,6 +60,8 @@ export const EcoSearchField = forwardRef<HTMLInputElement, EcoSearchFieldProps>(
 		onClear,
 		onFilter,
 		className,
+		style,
+		onKeyDown,
 		...rest
 	},
 	ref,
@@ -72,6 +78,9 @@ export const EcoSearchField = forwardRef<HTMLInputElement, EcoSearchFieldProps>(
 	}
 
 	function onKey(e: KeyboardEvent<HTMLInputElement>) {
+		onKeyDown?.(e);
+		// A handler passed by the parent (e.g. a combobox choosing an option) already used the key.
+		if (e.defaultPrevented) return;
 		if (e.key === "Enter") {
 			e.preventDefault();
 			onSearch?.(model);
@@ -82,7 +91,7 @@ export const EcoSearchField = forwardRef<HTMLInputElement, EcoSearchFieldProps>(
 	}
 
 	return (
-		<div className={cx(b, { "has-value": !!model }, className)} {...rest}>
+		<div className={cx(b, { "has-value": !!model }, className)} style={style}>
 			<i className={`${b}__ico ri-search-line`} aria-hidden="true"></i>
 			<input
 				ref={input}
@@ -95,6 +104,7 @@ export const EcoSearchField = forwardRef<HTMLInputElement, EcoSearchFieldProps>(
 				placeholder={placeholder}
 				aria-label={label ?? placeholder}
 				disabled={disabled}
+				{...rest}
 				onKeyDown={onKey}
 			/>
 			<button className={`${b}__x`} type="button" data-tip={clearLabel} aria-label={clearLabel} onClick={clear}>

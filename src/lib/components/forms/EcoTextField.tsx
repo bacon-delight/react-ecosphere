@@ -1,5 +1,6 @@
 import { forwardRef, useState, type InputHTMLAttributes } from "react";
 import { cx } from "../../internal/cx";
+import { describedBy } from "../../internal/forms-hooks";
 import { useControllableState } from "../../internal/useControllableState";
 import { useEcoId } from "../../hooks/useEcoId";
 import { EcoIcon } from "../general/EcoIcon";
@@ -60,6 +61,7 @@ export const EcoTextField = forwardRef<HTMLInputElement, EcoTextFieldProps>(func
 		onChange,
 		className,
 		style,
+		"aria-describedby": ariaDescribedby,
 		...rest
 	},
 	ref,
@@ -89,7 +91,7 @@ export const EcoTextField = forwardRef<HTMLInputElement, EcoTextFieldProps>(func
 			placeholder={placeholder}
 			disabled={disabled}
 			aria-invalid={isInvalid ? "true" : undefined}
-			aria-describedby={error || hint ? describedId : undefined}
+			aria-describedby={describedBy(error || hint ? describedId : undefined, ariaDescribedby)}
 		/>
 	);
 

@@ -126,11 +126,12 @@ export default [
 	{ name: "finder with a value, filter on and open", component: "EcoSearchField", props: { variant: "finder", placeholder: "Filter requests", filterLabel: "Filter requests", filterActive: true, filterOpen: true }, vue: { modelValue: "north" }, react: { value: "north" } },
 	{ name: "finder without filter, disabled", component: "EcoSearchField", props: { variant: "finder", filter: false, disabled: true, clearLabel: "Clear" } },
 	{ name: "finder, filter slot", component: "EcoSearchField", props: { variant: "finder", label: "Find" }, vueSlots: { filter: () => h("button", { class: "iconbtn iconbtn--sm", type: "button" }, "Menu") }, react: { filterButton: <button className="iconbtn iconbtn--sm" type="button">Menu</button> } },
-	{ name: "attrs on the root", component: "EcoSearchField", props: { placeholder: "Search" }, vue: { class: "x", "data-x": "1" }, react: { className: "x", "data-x": "1" } },
+	{ name: "class on the root, other attrs on the input", component: "EcoSearchField", props: { placeholder: "Search" }, vue: { class: "x", "data-x": "1", id: "q", role: "combobox" }, react: { className: "x", "data-x": "1", id: "q", role: "combobox" } },
 
 	/* ── EcoNumberField ── */
 	{ name: "plain", component: "EcoNumberField", props: { label: "Seats", placeholder: "0" } },
 	{ name: "stepper and unit, at max", component: "EcoNumberField", props: { label: "Timeout", min: 5, max: 300, stepper: true, unit: "sec", hint: "5 to 300 seconds." }, vue: { modelValue: 300 }, react: { value: 300 } },
+	{ name: "fractional step: decimal keypad", component: "EcoNumberField", props: { label: "Hours", step: 0.5, stepper: true }, vue: { modelValue: 2.5 }, react: { value: 2.5 } },
 	{ name: "unit only", component: "EcoNumberField", props: { label: "Weight", unit: "kg" }, vue: { modelValue: 12.5 }, react: { value: 12.5 } },
 	{ name: "stepper only, at min, error", component: "EcoNumberField", props: { label: "Copies", min: 1, stepper: true, error: "At least one copy.", increaseLabel: "More", decreaseLabel: "Fewer" }, vue: { modelValue: 1 }, react: { defaultValue: 1 } },
 	{ name: "disabled, invalid, attrs", component: "EcoNumberField", props: { label: "Seats", disabled: true, invalid: true, name: "seats", stepper: true }, vue: { class: "x" }, react: { className: "x" } },

@@ -172,6 +172,12 @@ export default [
 		props: { open: true, title: "Add a destination", confirmLabel: "Add destination" },
 	},
 	{
+		name: "open, not closable: no ×",
+		component: "EcoDialog",
+		props: { open: true, title: "Before you continue", closable: false, confirmLabel: "Continue" },
+		mode: "client",
+	},
+	{
 		name: "open, default footer",
 		component: "EcoDialog",
 		props: { open: true, title: "Add a destination", subtitle: "Pick one of the destinations already configured.", confirmLabel: "Add destination" },
@@ -324,6 +330,7 @@ export default [
 
 	/* ── Toast ───────────────────────────────────────────────────────────────── */
 	{ name: "accent, title only", component: "EcoToast", props: { title: "Rebuilding search index" } },
+	{ name: "not live", component: "EcoToast", props: { title: "Saved", live: false } },
 	{ name: "success with description", component: "EcoToast", props: { tone: "success", title: "Destination added", description: "Primary cluster is receiving traffic." } },
 	{ name: "danger with action", component: "EcoToast", props: { tone: "danger", title: "Rotation failed", action: "View log", dismissLabel: "Close" } },
 	{ name: "warning, custom icon, not dismissible", component: "EcoToast", props: { tone: "warning", icon: "shield-line", title: "Certificate expires", dismissible: false } },

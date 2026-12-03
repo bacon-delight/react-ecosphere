@@ -23,6 +23,11 @@ export interface EcoToastProps extends Omit<HTMLAttributes<HTMLDivElement>, "tit
 	/** Set while the toast plays its exit transition (drops `is-in`). */
 	leaving?: boolean;
 	dismissLabel?: string;
+	/**
+	 * Announce itself as a `role="status"` live region. `EcoToaster` turns this off: its list is
+	 * the live region, because one inserted together with its text is often not read out.
+	 */
+	live?: boolean;
 	/** The × was pressed. */
 	onDismiss?: () => void;
 	/** The action link was pressed. */
@@ -56,6 +61,7 @@ export function EcoToast({
 	dismissible = true,
 	leaving = false,
 	dismissLabel = "Dismiss",
+	live = true,
 	onDismiss,
 	onAction,
 	children,
@@ -77,7 +83,7 @@ export function EcoToast({
 	const body = children ?? description;
 
 	return (
-		<div className={classes} role="status" {...rest}>
+		<div className={classes} role={live ? "status" : undefined} {...rest}>
 			<EcoIcon name={icon ?? ICONS[tone]} className="toast__ico" />
 			<div className="toast__b">
 				<p className="toast__t">{title}</p>
