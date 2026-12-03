@@ -654,3 +654,114 @@ describe("EcoChartTooltip", () => {
 		expect(tip.style.left).toBe("232px");
 	});
 });
+
+describe("chart fixes (1.2.1)", () => {
+	it("measures a chart that mounts empty once its figure appears", () => {
+		const observed: Element[] = [];
+		let cb: ResizeObserverCallback | undefined;
+		class RO {
+			constructor(c: ResizeObserverCallback) {
+				cb = c;
+			}
+			observe(el: Element) {
+				observed.push(el);
+			}
+			unobserve() {}
+			disconnect() {}
+		}
+		vi.stubGlobal("ResizeObserver", RO);
+		try {
+			const { container: w, rerender } = render(<EcoLineChart labels={[]} series={[]} />);
+			expect(w.querySelector(".chart__fig")).toBeNull();
+			rerender(<EcoLineChart labels={["Jan", "Feb"]} series={[{ name: "Leads", values: [1, 2] }]} />);
+			const fig = get(w, ".chart__fig");
+			expect(observed).toContain(fig);
+			act(() => cb!([{ contentRect: { width: 320 } } as ResizeObserverEntry], {} as ResizeObserver));
+			expect(attr(w, "svg", "viewBox")).toBe("0 0 320 240");
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it("line chart: a series' title names its own last point, and hovering it draws no second dot", () => {
+		const { container: w } = render(
+			<EcoLineChart
+				labels={["Jan", "Feb", "Mar"]}
+				series={[
+					{ name: "Leads", values: [1, 2, 3] },
+					{ name: "Wins", values: [1, 2] },
+				]}
+			/>,
+		);
+		expect(texts(w, "g[aria-hidden='true'] > title")).toEqual(["Leads — Mar 3", "Wins — Feb 2"]);
+		fireEvent.pointerEnter(all(w, ".mk-hit")[1]);
+		const wins = all(w, "svg > g[aria-hidden='true']").find((g) => g.querySelector("title")?.textContent?.startsWith("Wins"))!;
+		expect(all(wins, "circle.mk-dot")).toHaveLength(1);
+	});
+
+	it("hit areas are one tab stop, moved with the arrow keys", () => {
+		const charts = [
+			<EcoLineChart key="l" labels={["Jan", "Feb", "Mar"]} series={[{ name: "Leads", values: [1, 2, 3] }]} />,
+			<EcoAreaChart key="a" labels={["Jan", "Feb", "Mar"]} data={[1, 2, 3]} />,
+			<EcoBarChart key="b" labels={["Jan", "Feb", "Mar"]} series={[{ name: "Leads", values: [1, 2, 3] }]} />,
+			<EcoStepLineChart
+				key="s"
+				points={[
+					{ label: "v1", value: 1 },
+					{ label: "v2", value: 2 },
+					{ label: "v3", value: 3 },
+				]}
+			/>,
+			<EcoDivergingBarChart
+				key="d"
+				data={[
+					{ label: "Jan", over: 1, under: 2 },
+					{ label: "Feb", over: 2, under: 1 },
+					{ label: "Mar", over: 3, under: 0 },
+				]}
+			/>,
+		];
+		for (const chart of charts) {
+			const { container: w, unmount } = render(chart);
+			const hits = () => all(w, "rect[tabindex]") as SVGElement[];
+			expect(hits().map((h) => h.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
+			act(() => hits()[0].focus());
+			fireEvent.keyDown(hits()[0], { key: "ArrowRight" });
+			expect(document.activeElement).toBe(hits()[1]);
+			expect(hits().map((h) => h.getAttribute("tabindex"))).toEqual(["-1", "0", "-1"]);
+			fireEvent.keyDown(hits()[1], { key: "End" });
+			expect(document.activeElement).toBe(hits()[2]);
+			fireEvent.keyDown(hits()[2], { key: "Home" });
+			expect(document.activeElement).toBe(hits()[0]);
+			unmount();
+		}
+	});
+
+	it("legend rows with the same label all render, keyed apart", () => {
+		const err = vi.spyOn(console, "error").mockImplementation(() => {});
+		const { container: w, rerender } = render(
+			<EcoLineChart
+				labels={["Jan", "Feb"]}
+				series={[
+					{ name: "North", values: [1, 2] },
+					{ name: "North", values: [2, 3] },
+					{ name: "South", values: [3, 4] },
+				]}
+			/>,
+		);
+		expect(all(w, ".legend__row")).toHaveLength(3);
+		rerender(
+			<EcoLineChart
+				labels={["Jan", "Feb"]}
+				series={[
+					{ name: "South", values: [3, 4] },
+					{ name: "North", values: [1, 5] },
+					{ name: "North", values: [2, 6] },
+				]}
+			/>,
+		);
+		expect(texts(w, ".legend__n")).toEqual(["4", "5", "6"]);
+		expect(err.mock.calls.some((c) => String(c[0]).includes("same key"))).toBe(false);
+		err.mockRestore();
+	});
+});

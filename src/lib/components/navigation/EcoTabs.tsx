@@ -129,7 +129,7 @@ export function EcoTabs({ items, size = "section", label, value, defaultValue, o
 					role="tab"
 					type="button"
 					aria-selected={t.key === current ? "true" : "false"}
-					aria-controls={hasPanel ? panelId(t.key) : undefined}
+					aria-controls={hasPanel && t.key === current ? panelId(t.key) : undefined}
 					tabIndex={t.key === current ? 0 : -1}
 					disabled={t.disabled}
 					onClick={() => select(t)}

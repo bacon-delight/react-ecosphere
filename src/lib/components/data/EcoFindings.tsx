@@ -5,7 +5,7 @@ import type { EcoFinding, EcoFindingTone } from "./types";
 
 export interface EcoFindingsProps extends Omit<HTMLAttributes<HTMLUListElement>, "children"> {
 	items: EcoFinding[];
-	/** Accessible name of the list (omit when a visible heading labels it via `aria-labelledby`). */
+	/** Accessible name of the list. Default "Findings", unless a passed `aria-labelledby` names it. */
 	label?: string;
 	compact?: boolean;
 }
@@ -28,10 +28,11 @@ function runs(text: string) {
  * icon shape and `sr` word, so it never rests on colour alone. Order problems first; keep it
  * to five or fewer. `compact` drops the discs for use inside a card or under a KPI figure.
  */
-export function EcoFindings({ items, label = "Findings", compact, className, ...rest }: EcoFindingsProps) {
+export function EcoFindings({ items, label, compact, className, ...rest }: EcoFindingsProps) {
 	const base = useEcoId("finding");
+	const ariaLabel = label ?? (rest["aria-labelledby"] ? undefined : "Findings");
 	return (
-		<ul className={cx("findings", { "findings--compact": compact }, className)} aria-label={label} {...rest}>
+		<ul className={cx("findings", { "findings--compact": compact }, className)} aria-label={ariaLabel} {...rest}>
 			{items.map((f, i) => {
 				const tone = f.tone ?? "neutral";
 				const id = `${base}-${i}`;

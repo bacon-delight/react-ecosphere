@@ -59,7 +59,7 @@ export function EcoStepLineChart({
 }: EcoStepLineChartProps) {
 	const fig = useRef<HTMLDivElement>(null);
 	const W = useChartWidth(fig, 900, width);
-	const { active, open, close, onKeyDown } = useChartHover(onActiveChange);
+	const { active, open, close, focus, tabIndexOf, onKeyDown } = useChartHover(onActiveChange);
 
 	const fmt = valueFormat ?? defaultFormat;
 	const H = height ?? 228;
@@ -230,12 +230,12 @@ export function EcoStepLineChart({
 										width={r1(p.right - p.left)}
 										height={r1(layout.bottom - layout.top)}
 										rx="6"
-										tabIndex={0}
+										tabIndex={tabIndexOf(i, pts.length)}
 										role="img"
 										aria-label={hitLabel(i)}
 										onPointerEnter={() => open(i)}
 										onPointerLeave={close}
-										onFocus={() => open(i)}
+										onFocus={() => focus(i)}
 										onBlur={close}
 									/>
 								</g>

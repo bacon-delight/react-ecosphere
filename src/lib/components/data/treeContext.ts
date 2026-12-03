@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, type ReactNode } from "react";
 import type { EcoTreeNode } from "./types";
 
 /** Shared state between `EcoTreeView` and its recursive `EcoTreeViewNode`s. */
@@ -13,6 +13,8 @@ export interface EcoTreeContext {
 	activate(node: EcoTreeNode): void;
 	retry(node: EcoTreeNode): void;
 	more(node: EcoTreeNode): void;
+	/** Replaces a branch's "show more" button (vue-ecosphere's `#more` slot). */
+	renderMore?: (node: EcoTreeNode) => ReactNode;
 	register(id: string, el: HTMLElement | null): void;
 }
 

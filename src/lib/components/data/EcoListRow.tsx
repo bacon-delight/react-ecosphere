@@ -2,12 +2,14 @@ import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react
 import { cx } from "../../internal/cx";
 import { has } from "../../internal/data-slot";
 import { useControllableState } from "../../internal/useControllableState";
+import { useEcoId } from "../../hooks/useEcoId";
 import type { EcoDataBadgeTone } from "./types";
 
 export interface EcoListRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> {
 	/**
 	 * The title. A string also names the star and overflow buttons ("Star Deploy request"); any
-	 * other node renders as given (vue-ecosphere's `#title` slot) and leaves those names bare.
+	 * other node renders as given (vue-ecosphere's `#title` slot), and the buttons are then named by
+	 * their own word plus the title element (`aria-labelledby`).
 	 */
 	title?: ReactNode;
 	/** Second line part; a node renders as given (`#subtitle`). */
@@ -82,7 +84,13 @@ export function EcoListRow({
 	...rest
 }: EcoListRowProps) {
 	const [starred, setStarred] = useControllableState(starredProp, defaultStarred, onStarredChange);
-	const name = typeof title === "string" || typeof title === "number" ? String(title) : "";
+	const plain = typeof title === "string" || typeof title === "number";
+	const name = plain ? String(title) : "";
+	const nodeTitle = !plain && has(title);
+	const uid = useEcoId("lr");
+	const titleId = `${uid}-t`;
+	const starId = `${uid}-star`;
+	const moreId = `${uid}-more`;
 	return (
 		<div
 			className={cx("listrow", { "is-read": read, "is-sel": selected }, className)}
@@ -106,7 +114,9 @@ export function EcoListRow({
 					className={cx("iconbtn iconbtn--sm iconbtn--star listrow__lead", { "is-on": starred })}
 					type="button"
 					aria-pressed={starred ? "true" : "false"}
-					aria-label={`${starred ? "Unstar" : "Star"} ${name}`}
+					id={nodeTitle ? starId : undefined}
+					aria-label={nodeTitle ? (starred ? "Unstar" : "Star") : `${starred ? "Unstar" : "Star"} ${name}`}
+					aria-labelledby={nodeTitle ? `${starId} ${titleId}` : undefined}
 					onClick={(e) => {
 						e.stopPropagation();
 						setStarred(!starred);
@@ -124,7 +134,9 @@ export function EcoListRow({
 				</span>
 			) : null}
 			<span className="listrow__b">
-				<span className="listrow__t">{title}</span>
+				<span className="listrow__t" id={nodeTitle ? titleId : undefined}>
+					{title}
+				</span>
 				{!read && (
 					<>
 						<span className="listrow__dot" aria-hidden="true"></span>
@@ -156,7 +168,9 @@ export function EcoListRow({
 					type="button"
 					aria-haspopup="menu"
 					aria-expanded={moreExpanded ? "true" : "false"}
-					aria-label={`Actions for ${name}`}
+					id={nodeTitle ? moreId : undefined}
+					aria-label={nodeTitle ? "Actions for" : `Actions for ${name}`}
+					aria-labelledby={nodeTitle ? `${moreId} ${titleId}` : undefined}
 					onClick={(e) => {
 						e.stopPropagation();
 						onMore?.(e);

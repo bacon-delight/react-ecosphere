@@ -15,7 +15,7 @@ export interface EcoFilterChipsProps extends Omit<HTMLAttributes<HTMLDivElement>
 	defaultValue?: EcoFilterValues;
 	/** The values changed (every change, Clear filters included). */
 	onChange?: (values: EcoFilterValues) => void;
-	/** One filter changed (vue-ecosphere's `change` event). Not called by Clear filters. */
+	/** One filter changed (vue-ecosphere's `change` event). Clear filters calls it for each filter it clears. */
 	onFilterChange?: (key: string, value: EcoFilterValue | undefined) => void;
 }
 
@@ -122,9 +122,12 @@ export function EcoFilterChips({
 	};
 	const clearAll = () => {
 		const next = { ...model };
-		for (const f of filters) delete next[f.key];
+		const cleared = filters.filter((f) => f.key in next);
+		for (const f of cleared) delete next[f.key];
 		setModel(next);
 		setOpenKey(null);
+		// Each filter that was set reports its clearing, as clearing it on its own does.
+		for (const f of cleared) onFilterChange?.(f.key, undefined);
 	};
 
 	const menuId = (f: EcoFilter) => `${uid}-${f.key}`;

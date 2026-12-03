@@ -274,7 +274,7 @@ export const EcoMenu = forwardRef<EcoMenuHandle, EcoMenuProps>(function EcoMenu(
 				})}
 				role="menu"
 				aria-label={label}
-				aria-labelledby={label ? undefined : triggerId}
+				aria-labelledby={label || !renderTrigger ? undefined : triggerId}
 				onKeyDown={onMenuKeyDown}
 			>
 				{hasNode(head) && (isText(head) ? <p className="menu__head">{head}</p> : head)}

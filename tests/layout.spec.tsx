@@ -415,3 +415,19 @@ describe("EcoAppShell work area", () => {
 		expect(d.container.querySelectorAll("main")).toHaveLength(1);
 	});
 });
+
+describe("EcoAppShell drawer (1.2.1)", () => {
+	it("mounting with the drawer open moves focus into it and closes on Escape", async () => {
+		const onOpenChange = vi.fn();
+		const { unmount } = render(
+			<EcoAppShell open onOpenChange={onOpenChange} nav={<a href="/x">Inbox</a>} />,
+		);
+		await act(() => new Promise<void>((r) => setTimeout(r, 0)));
+		expect(document.activeElement?.textContent).toBe("Inbox");
+		act(() => {
+			document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		});
+		expect(onOpenChange).toHaveBeenCalledWith(false);
+		unmount();
+	});
+});

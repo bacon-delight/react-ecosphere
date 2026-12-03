@@ -65,7 +65,7 @@ export function EcoAreaChart({
 }: EcoAreaChartProps) {
 	const fig = useRef<HTMLDivElement>(null);
 	const W = useChartWidth(fig, small ? 300 : 900, width);
-	const { active, open, close, onKeyDown } = useChartHover(onActiveChange);
+	const { active, open, close, focus, tabIndexOf, onKeyDown } = useChartHover(onActiveChange);
 	const gradId = useEcoId("area-grad");
 
 	const fmt = valueFormat ?? defaultFormat;
@@ -172,12 +172,12 @@ export function EcoAreaChart({
 									y={r1(layout.top)}
 									width={r1(tips[i].hit.w)}
 									height={r1(layout.base - layout.top)}
-									tabIndex={0}
+									tabIndex={tabIndexOf(i, points.length)}
 									role="img"
 									aria-label={tips[i].label}
 									onPointerEnter={() => open(i)}
 									onPointerLeave={close}
-									onFocus={() => open(i)}
+									onFocus={() => focus(i)}
 									onBlur={close}
 								/>
 								<rect

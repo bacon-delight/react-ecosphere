@@ -145,7 +145,7 @@ export function EcoBarChart({
 	const effForm: BarChartForm = form ?? (series?.length ? "stacked" : "columns");
 	const horizontal = effForm === "horizontal";
 	const W = useChartWidth(fig, horizontal ? 554 : 900, width);
-	const { active, open, close, onKeyDown } = useChartHover(onActiveChange);
+	const { active, open, close, focus, tabIndexOf, onKeyDown } = useChartHover(onActiveChange);
 
 	const fmt = valueFormat ?? defaultFormat;
 	const capFmt = capFormat ?? fmt;
@@ -456,12 +456,12 @@ export function EcoBarChart({
 									width={r1(p.hit.w)}
 									height={r1(p.hit.h)}
 									rx="6"
-									tabIndex={0}
+									tabIndex={tabIndexOf(i, pts.length)}
 									role="img"
 									aria-label={p.label}
 									onPointerEnter={() => open(i)}
 									onPointerLeave={close}
-									onFocus={() => open(i)}
+									onFocus={() => focus(i)}
 									onBlur={close}
 								/>
 							</g>

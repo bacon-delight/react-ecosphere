@@ -129,8 +129,11 @@ export function EcoNotifications({
 	const close = (restore = true) => {
 		if (!open) return;
 		setOpen(false);
-		if (restore) bell.current?.focus();
+		if (restore) trigger()?.focus();
 	};
+	/** The opener: the default bell, or the element `renderTrigger` spread `attrs` on. */
+	const trigger = () =>
+		bell.current ?? root.current?.querySelector<HTMLElement>(`[aria-controls="${baseId}-pop"]`) ?? null;
 	const toggle = () => {
 		const next = !open;
 		setOpen(next);
@@ -241,7 +244,7 @@ export function EcoNotifications({
 													{n.text && <span className="nrow__h">{n.text}</span>}
 													{n.date && <span className="nrow__d">{n.date}</span>}
 												</span>
-												{n.unread && <span className="nrow__unread" aria-label="Unread"></span>}
+												{n.unread && <span className="nrow__unread" role="img" aria-label="Unread"></span>}
 											</button>
 										))}
 									</Fragment>

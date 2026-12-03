@@ -1146,3 +1146,46 @@ describe("EcoPhoneField dial code", () => {
 		expect(onCodeChange).toHaveBeenLastCalledWith("+44");
 	});
 });
+
+describe("forms fixes (1.2.1)", () => {
+	it("EcoDatePicker opened through a controlled open shows the chosen month", () => {
+		function Host() {
+			const [open, setOpen] = useState(true);
+			return <EcoDatePicker value="2026-03-14" open={open} onOpenChange={setOpen} />;
+		}
+		const { unmount } = render(<Host />);
+		expect(document.querySelector(".cal__head")!.textContent).toMatch(/March 2026/);
+		fireEvent.click(document.querySelector('[aria-label="Next month"]')!);
+		expect(document.querySelector(".cal__head")!.textContent).toMatch(/April 2026/);
+		unmount();
+	});
+
+	it("EcoSearchField: the filter button's tooltip follows filterLabel", () => {
+		const { container, unmount } = render(<EcoSearchField variant="finder" filterLabel="Filtrer" />);
+		const btn = container.querySelector(".filb button")!;
+		expect(btn.getAttribute("data-tip")).toBe("Filtrer");
+		expect(btn.getAttribute("aria-label")).toBe("Filtrer");
+		unmount();
+	});
+
+	it("EcoTimePicker: grouped options, one tab stop, aria-selected false on the rest", () => {
+		const { container, unmount } = render(<EcoTimePicker value="13:00" start="11:00" end="14:00" step={60} open />);
+		const listbox = container.querySelector('[role="listbox"]')!;
+		for (const child of Array.from(listbox.children)) expect(["group", "option"]).toContain(child.getAttribute("role"));
+		const groups = Array.from(listbox.querySelectorAll('[role="group"]'));
+		expect(groups.map((g) => document.getElementById(g.getAttribute("aria-labelledby")!)?.textContent)).toEqual(["Morning", "Afternoon"]);
+		const opts = Array.from(listbox.querySelectorAll('[role="option"]'));
+		expect(opts.map((o) => o.getAttribute("aria-selected"))).toEqual(["false", "false", "true", "false"]);
+		expect(opts.map((o) => o.getAttribute("tabindex"))).toEqual(["-1", "-1", "0", "-1"]);
+		unmount();
+	});
+
+	it("EcoSelectButton without a label names its menu", () => {
+		const options = [{ value: "a", label: "Alpha" }];
+		const a = render(<EcoSelectButton options={options} aria-label="Sort by" />).container;
+		expect(a.querySelector('[role="menu"]')!.getAttribute("aria-label")).toBe("Sort by");
+		const b = render(<EcoSelectButton options={options} value="a" />).container;
+		const by = b.querySelector('[role="menu"]')!.getAttribute("aria-labelledby")!;
+		expect(b.querySelector("button.selbtn")!.id).toBe(by);
+	});
+});

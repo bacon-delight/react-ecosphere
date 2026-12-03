@@ -2,7 +2,6 @@ import { Fragment, useEffect, useMemo, useRef, useState, type HTMLAttributes, ty
 import { cx } from "../../internal/cx";
 import { has } from "../../internal/data-slot";
 import { useControllableState } from "../../internal/useControllableState";
-import { useIsClient } from "../../internal/useIsClient";
 import { useEcoId } from "../../hooks/useEcoId";
 import type { EcoRowExpandable, EcoRowKey, EcoRowToggleLabel, EcoTableColumn, EcoTableRow, EcoTableSort } from "./types";
 
@@ -201,11 +200,6 @@ export function EcoTable({
 	const allSelected = pageKeys.length > 0 && pageKeys.every((k) => selSet.has(k));
 	const someSelected = !allSelected && pageKeys.some((k) => selSet.has(k));
 	const allRef = useIndeterminate(someSelected);
-	/*
-	 * vue-ecosphere's server render writes `indeterminate` as an attribute ("true" / "false"), while
-	 * its client sets only the property. Match both: the attribute until mount, the property after.
-	 */
-	const client = useIsClient();
 
 	function toggleAll() {
 		const page = new Set(pageKeys);
@@ -366,7 +360,6 @@ export function EcoTable({
 									className="cbox"
 									type="checkbox"
 									checked={allSelected}
-									{...(client ? {} : { indeterminate: someSelected ? "true" : "false" })}
 									disabled={loading || !pageKeys.length}
 									aria-label={selectAllLabel}
 									onChange={toggleAll}

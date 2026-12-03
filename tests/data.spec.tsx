@@ -660,19 +660,22 @@ describe("EcoTreeView", () => {
 
 	it("moves with Up/Down/Home/End and type-ahead, selects with Space and clicks", () => {
 		render(<SelectTree />);
-		const tree = screen.getByRole("tree");
-		fireEvent.keyDown(tree, { key: "End" });
+		screen.getByRole("tree");
+		// Keys reach the tree from the focused treeitem (the roving tab stop).
+		const key = (k: string) => fireEvent.keyDown(document.activeElement!, { key: k });
+		act(() => items()[0].focus());
+		key("End");
 		expect(document.activeElement).toBe(items()[1]);
-		fireEvent.keyDown(tree, { key: "Home" });
+		key("Home");
 		expect(document.activeElement).toBe(items()[0]);
-		fireEvent.keyDown(tree, { key: "ArrowDown" });
+		key("ArrowDown");
 		expect(document.activeElement).toBe(items()[1]);
-		fireEvent.keyDown(tree, { key: "ArrowUp" });
+		key("ArrowUp");
 		expect(document.activeElement).toBe(items()[0]);
-		fireEvent.keyDown(tree, { key: "y" });
+		key("y");
 		expect(document.activeElement?.textContent).toContain("York branch");
 		// A parent is not selectable by default: Space toggles it open.
-		fireEvent.keyDown(tree, { key: " " });
+		key(" ");
 		expect(items()[1].getAttribute("aria-expanded")).toBe("true");
 		expect(items()[1].hasAttribute("aria-selected")).toBe(false);
 		// York has unloaded children: no branch items yet.
@@ -680,7 +683,7 @@ describe("EcoTreeView", () => {
 		// Unhandled keys pass through.
 		const ev = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
 		act(() => {
-			tree.dispatchEvent(ev);
+			document.activeElement!.dispatchEvent(ev);
 		});
 		expect(ev.defaultPrevented).toBe(false);
 
@@ -734,5 +737,121 @@ describe("EcoTimeline trail status", () => {
 	it("hides it when dot is false", () => {
 		const { container } = render(<EcoTimeline variant="trail" stages={[stage(false)]} />);
 		expect(container.querySelector(".badge .badge__dot")).toBeNull();
+	});
+});
+
+describe("data fixes (1.2.1)", () => {
+	it("EcoRowGroup: an item without `saved` still has aria-pressed=false", () => {
+		const { container } = render(<EcoRowGroup title="Shortlist" items={[{ id: "1", name: "Kiara Shah" }]} />);
+		const save = container.querySelector("[aria-pressed]");
+		expect(save).not.toBeNull();
+		expect(save!.getAttribute("aria-pressed")).toBe("false");
+	});
+
+	it("EcoTreeView (selectable): Enter on Retry or Show more stays with the button", () => {
+		const nodes: EcoTreeNode[] = [
+			{ id: "a", label: "Alpha", state: "error", hasChildren: true, children: [] },
+			{ id: "b", label: "Beta", children: [{ id: "b1", label: "One" }], more: { message: "1 of 3", label: "Show 2 more" } },
+		];
+		const onSelect = vi.fn();
+		const onToggle = vi.fn();
+		const { unmount } = render(
+			<EcoTreeView nodes={nodes} selectable defaultExpanded={["a", "b"]} onSelect={onSelect} onToggle={onToggle} />,
+		);
+		for (const name of ["Retry", "Show 2 more"]) {
+			const btn = screen.getByRole("button", { name });
+			const ev = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+			act(() => {
+				btn.dispatchEvent(ev);
+			});
+			expect(ev.defaultPrevented).toBe(false);
+		}
+		expect(onSelect).not.toHaveBeenCalled();
+		expect(onToggle).not.toHaveBeenCalled();
+		unmount();
+	});
+
+	it("EcoTreeView: renderMore replaces the show-more button in every branch", () => {
+		const nodes: EcoTreeNode[] = [
+			{
+				id: "a",
+				label: "Alpha",
+				children: [{ id: "a1", label: "One", children: [{ id: "x", label: "X" }], more: { message: "1 of 2", label: "More" } }],
+				more: { message: "1 of 4", label: "More" },
+			},
+		];
+		const { container } = render(
+			<EcoTreeView
+				nodes={nodes}
+				expanded={["a", "a1"]}
+				renderMore={(node) => (
+					<a className="custom-more" href={`#${node.id}`}>
+						Load
+					</a>
+				)}
+			/>,
+		);
+		expect(Array.from(container.querySelectorAll("a.custom-more")).map((a) => a.getAttribute("href"))).toEqual(["#a1", "#a"]);
+	});
+
+	it("EcoTable: the server render writes no indeterminate attribute, the client sets the property", async () => {
+		const { renderToString } = await import("react-dom/server");
+		const el = <EcoTable columns={columns} rows={rows} selectable selected={["a"]} />;
+		expect(renderToString(el)).not.toMatch(/indeterminate/);
+		const { container } = render(el);
+		expect((container.querySelector("thead input") as HTMLInputElement).indeterminate).toBe(true);
+	});
+
+	it("EcoLeaderRow: onClick reaches the plain row and the selectable button", () => {
+		const onClick = vi.fn();
+		const plain = render(<EcoLeaderRow name="Kiara" onClick={onClick} />);
+		fireEvent.click(plain.container.firstElementChild!);
+		expect(onClick).toHaveBeenCalledTimes(1);
+		const sel = render(<EcoLeaderRow name="Kiara" selectable onClick={onClick} />);
+		fireEvent.click(sel.container.firstElementChild!);
+		expect(onClick).toHaveBeenCalledTimes(2);
+	});
+
+	it("EcoFindings: aria-labelledby names the list without the default label", () => {
+		const items = [{ text: "West fell **18%**", tone: "danger" as const }];
+		const ul = (el: ReactNode) => render(<>{el}</>).container.querySelector("ul")!;
+		const byHeading = ul(<EcoFindings items={items} aria-labelledby="h1" />);
+		expect(byHeading.hasAttribute("aria-label")).toBe(false);
+		expect(byHeading.getAttribute("aria-labelledby")).toBe("h1");
+		expect(ul(<EcoFindings items={items} />).getAttribute("aria-label")).toBe("Findings");
+		expect(ul(<EcoFindings items={items} label="What changed" />).getAttribute("aria-label")).toBe("What changed");
+	});
+
+	it("EcoListRow: with a node title the buttons are named by the title element", () => {
+		const { container, unmount } = render(<EcoListRow title={<b>Quarterly report</b>} starrable moreButton />);
+		const name = (el: Element) =>
+			el
+				.getAttribute("aria-labelledby")!
+				.split(" ")
+				.map((id) => {
+					const t = document.getElementById(id)!;
+					return t === el ? t.getAttribute("aria-label") : t.textContent;
+				})
+				.join(" ");
+		expect(name(container.querySelector(".listrow__lead")!)).toBe("Star Quarterly report");
+		expect(name(container.querySelector(".listrow__more")!)).toBe("Actions for Quarterly report");
+		unmount();
+		// With a string title the names stay plain aria-labels.
+		const p = render(<EcoListRow title="Quarterly report" starrable />).container.querySelector(".listrow__lead")!;
+		expect(p.getAttribute("aria-label")).toBe("Star Quarterly report");
+		expect(p.hasAttribute("aria-labelledby")).toBe(false);
+	});
+
+	it("EcoTimeline (group): attributes land on the wrapper around the groups", () => {
+		const g = render(
+			<EcoTimeline groups={[{ title: "Northwind" }, { title: "Contoso" }]} className="x" data-x="1" aria-label="Roles" />,
+		).container.firstElementChild!;
+		expect(g.classList.contains("x")).toBe(true);
+		expect(g.getAttribute("data-x")).toBe("1");
+		expect(g.getAttribute("aria-label")).toBe("Roles");
+		expect(g.querySelectorAll(".tl")).toHaveLength(2);
+		const t = render(<EcoTimeline variant="trail" stages={[]} className="y" />).container.firstElementChild!;
+		expect(t.tagName).toBe("OL");
+		expect(t.classList.contains("y")).toBe(true);
 	});
 });

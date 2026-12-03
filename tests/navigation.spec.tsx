@@ -337,7 +337,11 @@ describe("EcoFilterChips", () => {
 		onFilterChange.mockClear();
 		fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
 		expect(onChange).toHaveBeenLastCalledWith({});
-		expect(onFilterChange).not.toHaveBeenCalled(); // as in vue-ecosphere, Clear filters emits no change
+		// As in vue-ecosphere 1.2.1, Clear filters reports each filter it clears.
+		expect(onFilterChange.mock.calls).toEqual([
+			["status", undefined],
+			["ref", undefined],
+		]);
 		expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
 	});
 
@@ -541,5 +545,40 @@ describe("EcoProgressSteps links (to, as, reachable)", () => {
 		const { container } = render(<EcoProgressSteps horizontal current={1} steps={steps} />);
 		expect(container.querySelector("a.steps__lnk")?.getAttribute("href")).toBe("/new/supplier");
 		expect(container.querySelectorAll("a.steps__lnk")).toHaveLength(2);
+	});
+});
+
+describe("navigation fixes (1.2.1)", () => {
+	const filters: EcoFilter[] = [
+		{ key: "age", label: "Age", kind: "range" },
+		{ key: "team", label: "Team", options: [{ value: "a", label: "Alpha" }] },
+	];
+
+	it("EcoFilterChips: Clear filters reports a change for every filter it clears", () => {
+		const onChange = vi.fn();
+		const onFilterChange = vi.fn();
+		render(<EcoFilterChips filters={filters} defaultValue={{ age: { min: 1, max: 2 }, team: ["a"] }} onChange={onChange} onFilterChange={onFilterChange} />);
+		fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+		expect(onChange).toHaveBeenLastCalledWith({});
+		expect(onFilterChange.mock.calls).toEqual([
+			["age", undefined],
+			["team", undefined],
+		]);
+	});
+
+	it("EcoTabs: only the active tab points aria-controls at the rendered panel", () => {
+		render(
+			<EcoTabs
+				items={[
+					{ key: "a", label: "A" },
+					{ key: "b", label: "B" },
+				]}
+				value="b"
+				renderPanel={() => "Panel"}
+			/>,
+		);
+		const [a, b] = screen.getAllByRole("tab");
+		expect(a.hasAttribute("aria-controls")).toBe(false);
+		expect(screen.getByRole("tabpanel").id).toBe(b.getAttribute("aria-controls"));
 	});
 });
