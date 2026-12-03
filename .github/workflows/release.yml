@@ -6,7 +6,8 @@
 # Auth uses npm trusted publishing (OIDC): no npm token is stored in GitHub. One-time setup on
 # npmjs.com → react-ecosphere → Settings → Trusted publisher → GitHub Actions:
 #   organization/user: bacon-delight · repository: react-ecosphere · workflow: release.yml
-# (npm needs the package to exist first: the very first version is published by hand.)
+# (npm needs the package to exist first: the very first version is published by hand, and its
+# release then only tells the skill to sync.)
 name: Release
 
 on:
@@ -37,6 +38,7 @@ jobs:
       - run: npm install -g npm@latest
 
       - name: Tag must match package.json
+        id: version
         run: |
           TAG="${GITHUB_REF_NAME#v}"
           VERSION="$(node -p "require('./package.json').version")"
@@ -44,20 +46,27 @@ jobs:
             echo "::error::Release tag v$TAG does not match package.json version $VERSION"
             exit 1
           fi
+          # Already on npm: the first version is published by hand (see above), and a re-run
+          # release has nothing new to publish. Skip to telling the skill.
           if npm view "react-ecosphere@$VERSION" version >/dev/null 2>&1; then
-            echo "::error::react-ecosphere@$VERSION is already on npm. Bump the version first."
-            exit 1
+            echo "::notice::react-ecosphere@$VERSION is already on npm, so nothing is published."
+            echo "published=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - run: npm ci
-      - run: npm run type-check
+      - if: steps.version.outputs.published != 'true'
+        run: npm ci
+      - if: steps.version.outputs.published != 'true'
+        run: npm run type-check
       - name: Test (nothing may be pending at release)
+        if: steps.version.outputs.published != 'true'
         run: npm test
         env:
           RELEASE: "1"
-      - run: npm run build:lib
+      - if: steps.version.outputs.published != 'true'
+        run: npm run build:lib
 
       - name: Publish
+        if: steps.version.outputs.published != 'true'
         # Pre-release versions (1.2.0-beta.1) go to the "next" dist-tag, not "latest".
         run: |
           VERSION="$(node -p "require('./package.json').version")"

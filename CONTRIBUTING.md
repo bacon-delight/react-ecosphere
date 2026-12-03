@@ -101,3 +101,6 @@ Then:
    `main`.
 3. Publish a GitHub Release `v<version>`. [release.yml](.github/workflows/release.yml) checks that
    nothing is pending, then publishes to npm with provenance and tells the Ecosphere skill to sync.
+   If that version is already on npm (the first release was published by hand, because npm needs
+   the package to exist before it accepts a trusted publisher), it skips the publish and only tells
+   the skill.
