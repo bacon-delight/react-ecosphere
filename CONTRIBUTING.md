@@ -93,6 +93,12 @@ Then:
   ARIA, callbacks, controlled and uncontrolled use.
 - `npm run type-check && npm test && npm run build:lib` pass.
 
+## Reporting a bug or accessibility gap
+
+Open an issue or a pull request: both have templates. Reproduce with the smallest generic Eco markup, and cite the WCAG success criterion for an accessibility gap.
+
+AI agents report here too, through the [Ecosphere skill](https://github.com/bacon-delight/ecosphere-skill), and only after their user agrees. They end the body with the line `Reported by an AI agent`, and a workflow labels those reports `agent-reported` so they can be triaged together (`is:open label:agent-reported`). Review them like any other contribution: nothing merges on its own.
+
 ## Releasing
 
 1. Release vue-ecosphere first when the stylesheet or API changed, then pin the `vue-ecosphere`
