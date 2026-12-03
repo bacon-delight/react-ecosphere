@@ -116,6 +116,9 @@ Codex and ChatGPT the components, props and rules for both packages:
 /plugin install ecosphere@ecosphere
 ```
 
+Cursor, VS Code and other MCP agents can load it from [Agensi](https://www.agensi.io/skills/ecosphere-build-vue-react-ui-with-a-design-system). See
+[Build with AI agents](https://ecosphere.dev/docs/guide/ai-agents) for every option.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Components, CSS and docs start in
