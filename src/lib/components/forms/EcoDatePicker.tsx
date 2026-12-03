@@ -155,8 +155,8 @@ export const EcoDatePicker = forwardRef<HTMLInputElement, EcoDatePickerProps>(fu
 		nextTick(() => grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus());
 	}
 
-	function show() {
-		if (disabled || open) return;
+	/** Set the panel up on the chosen date (or today), inside `min`/`max`. */
+	function prepare() {
 		const p = model && fromISO(model) ? model : "";
 		let start = p || todayISO;
 		if (min && start < min) start = min;
@@ -164,9 +164,34 @@ export const EcoDatePicker = forwardRef<HTMLInputElement, EcoDatePickerProps>(fu
 		setPending(p);
 		setFocused(start);
 		setViewTo(start);
+	}
+
+	function show() {
+		if (disabled || open) return;
+		prepare();
 		setOpen(true);
 		focusDay();
 	}
+
+	/*
+	 * Opened from outside (a controlled `open`) rather than through `show`: set the panel up the same
+	 * way, so it never shows its placeholder month or moves from an empty focused date (Vue: an
+	 * immediate watch on `open`). Closing clears the focused date.
+	 */
+	const [seenOpen, setSeenOpen] = useState<boolean | null>(null);
+	const [focusReq, setFocusReq] = useState(0);
+	if (seenOpen !== open) {
+		setSeenOpen(open);
+		if (!open) {
+			if (focused) setFocused("");
+		} else if (!focused) {
+			prepare();
+			setFocusReq((n) => n + 1);
+		}
+	}
+	useEffect(() => {
+		if (focusReq) grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
+	}, [focusReq]);
 
 	function pick(iso: string) {
 		if (outOfRange(iso)) return;

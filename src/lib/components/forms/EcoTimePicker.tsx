@@ -1,4 +1,4 @@
-import { Fragment, forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../../internal/cx";
 import { useNextTick } from "../../internal/forms-hooks";
 import { scrollIntoList, usePopover } from "../../internal/forms-popover";
@@ -124,6 +124,9 @@ export const EcoTimePicker = forwardRef<HTMLInputElement, EcoTimePickerProps>(fu
 		}
 		return out;
 	}, [start, end, step]);
+	/** The list is one tab stop: the chosen time, or the first one. The arrow keys move between them. */
+	const all = sections.flatMap((s) => s.times);
+	const tabStop = model && all.includes(model) ? model : all[0];
 
 	const [text, setText] = useState(() => format(model));
 	const [typedBad, setTypedBad] = useState(false);
@@ -251,24 +254,26 @@ export const EcoTimePicker = forwardRef<HTMLInputElement, EcoTimePickerProps>(fu
 				</span>
 				<div className={cx("menu menu--narrow", { "is-open": open })} role="dialog" aria-label="Choose a time">
 					<div id={panelId} ref={list} className="timelist" role="listbox" aria-label="Times" onKeyDown={onListKey}>
-						{sections.map((s) => (
-							<Fragment key={s.title}>
-								<p className="timelist__sec">{s.title}</p>
+						{sections.map((s, si) => (
+							<div key={s.title} role="group" aria-labelledby={`${panelId}-s${si}`}>
+								<p id={`${panelId}-s${si}`} className="timelist__sec">
+									{s.title}
+								</p>
 								{s.times.map((t) => (
 									<button
 										key={t}
 										className={cx("timeopt", { on: t === model })}
 										type="button"
 										role="option"
-										aria-selected={t === model ? "true" : undefined}
-										tabIndex={open ? 0 : -1}
+										aria-selected={t === model ? "true" : "false"}
+										tabIndex={open && t === tabStop ? 0 : -1}
 										onClick={() => choose(t)}
 									>
 										{format(t) || t}
 										{t === model && <i className="ri-check-line" aria-hidden="true"></i>}
 									</button>
 								))}
-							</Fragment>
+							</div>
 						))}
 					</div>
 				</div>

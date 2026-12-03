@@ -69,7 +69,7 @@ export function EcoDivergingBarChart({
 }: EcoDivergingBarChartProps) {
 	const fig = useRef<HTMLDivElement>(null);
 	const W = useChartWidth(fig, 900, width);
-	const { active, open, close, onKeyDown } = useChartHover(onActiveChange);
+	const { active, open, close, focus, tabIndexOf, onKeyDown } = useChartHover(onActiveChange);
 
 	const fmt = valueFormat ?? defaultFormat;
 	const tickFmt = tickFormat ?? fmt;
@@ -213,12 +213,12 @@ export function EcoDivergingBarChart({
 									width={r1(layout.band)}
 									height={r1(layout.bottom - layout.top)}
 									rx="6"
-									tabIndex={0}
+									tabIndex={tabIndexOf(i, pts.length)}
 									role="img"
 									aria-label={hitLabel(i)}
 									onPointerEnter={() => open(i)}
 									onPointerLeave={close}
-									onFocus={() => open(i)}
+									onFocus={() => focus(i)}
 									onBlur={close}
 								/>
 							</g>

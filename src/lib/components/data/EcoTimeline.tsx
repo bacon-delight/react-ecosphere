@@ -1,4 +1,4 @@
-import { Fragment, type OlHTMLAttributes } from "react";
+import { Fragment, type HTMLAttributes, type OlHTMLAttributes } from "react";
 import { cx } from "../../internal/cx";
 import { DataBadge } from "../../internal/data-slot";
 import type { EcoTimelineGroup, EcoTrailStage } from "./types";
@@ -21,8 +21,8 @@ export interface EcoTimelineProps extends Omit<OlHTMLAttributes<HTMLOListElement
  * turns it into an evidence trail: the stages a value passed through, source first, each
  * with a heading, a status badge, its evidence and a link to that stage's source.
  *
- * `className`, `style` and other attributes land on the trail's `<ol>`. The group variant
- * renders its `tl` blocks side by side with no wrapper, so it takes none (as in vue-ecosphere).
+ * `className`, `style` and other attributes land on the trail's `<ol>`, or on the plain `<div>`
+ * around the groups (a fragment of `tl` blocks would have nowhere to put them).
  */
 export function EcoTimeline({ variant = "group", groups, stages, label, level = 3, className, ...rest }: EcoTimelineProps) {
 	if (variant === "trail") {
@@ -73,7 +73,7 @@ export function EcoTimeline({ variant = "group", groups, stages, label, level = 
 		);
 	}
 	return (
-		<>
+		<div className={className} {...(rest as HTMLAttributes<HTMLDivElement>)}>
 			{groups?.map((g, gi) => (
 				<div key={gi} className="tl">
 					{g.when && <p className="tl__when">{g.when}</p>}
@@ -112,6 +112,6 @@ export function EcoTimeline({ variant = "group", groups, stages, label, level = 
 					</div>
 				</div>
 			))}
-		</>
+		</div>
 	);
 }

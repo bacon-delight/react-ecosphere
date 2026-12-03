@@ -49,7 +49,7 @@ export function EcoRowGroup({ title, tone = 1, level = 2, items, onOpen, onSave,
 							score={item.score}
 							scoreTone={item.scoreTone ?? tone}
 							status={item.status}
-							saved={item.saved}
+							saved={!!item.saved}
 							actions={renderActions?.({ item })}
 							onOpen={() => onOpen?.(item)}
 							onSave={() => onSave?.(item)}

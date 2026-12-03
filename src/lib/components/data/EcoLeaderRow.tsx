@@ -19,8 +19,8 @@ export interface EcoLeaderRowProps extends Omit<HTMLAttributes<HTMLElement>, "ch
 	/** Render as a `<button class="lbrl lbr">`. */
 	selectable?: boolean;
 	selected?: boolean;
-	/** The selectable row was clicked. */
-	onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+	/** The row was clicked (plain or selectable). */
+	onClick?: (event: MouseEvent<HTMLElement>) => void;
 }
 
 /**
@@ -60,7 +60,7 @@ export function EcoLeaderRow({ name, hint, initials, avatar, rank, top, status, 
 			</button>
 		);
 	return (
-		<div className={cx("lbr", { "lbr--top": top }, className)} {...(rest as HTMLAttributes<HTMLDivElement>)}>
+		<div className={cx("lbr", { "lbr--top": top }, className)} {...(rest as HTMLAttributes<HTMLDivElement>)} onClick={onClick}>
 			{inner}
 		</div>
 	);

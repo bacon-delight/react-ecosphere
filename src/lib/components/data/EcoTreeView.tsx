@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../../internal/cx";
 import { useControllableState } from "../../internal/useControllableState";
 import { EcoTreeViewNode } from "./EcoTreeViewNode";
@@ -37,6 +37,8 @@ export interface EcoTreeViewProps extends Omit<HTMLAttributes<HTMLUListElement>,
 	onRetry?: (node: EcoTreeNode) => void;
 	/** A branch's "show more" button was pressed. */
 	onMore?: (node: EcoTreeNode) => void;
+	/** Replaces the "show more" button of every branch that has `more` (the `#more` slot), e.g. a link to the next page. */
+	renderMore?: (node: EcoTreeNode) => ReactNode;
 }
 
 /** Visible items in order, for keyboard movement (selectable mode). */
@@ -77,6 +79,7 @@ export function EcoTreeView({
 	onSelect,
 	onRetry,
 	onMore,
+	renderMore,
 	className,
 	onKeyDown,
 	onFocus,
@@ -147,6 +150,9 @@ export function EcoTreeView({
 
 	function handleKeyDown(e: KeyboardEvent<HTMLUListElement>) {
 		if (!selectable) return;
+		// Only keys pressed on a treeitem move through the tree; a Retry or Show-more button inside a
+		// branch keeps its own Enter and Space.
+		if (![...els.current.values()].includes(e.target as HTMLElement)) return;
 		const list = visible;
 		const i = list.findIndex((v) => v.node.id === tabId);
 		if (i < 0) return;
@@ -201,6 +207,7 @@ export function EcoTreeView({
 		activate,
 		retry: (n) => onRetry?.(n),
 		more: (n) => onMore?.(n),
+		renderMore,
 		register: (id, el) => {
 			if (el) els.current.set(id, el);
 			else els.current.delete(id);

@@ -59,7 +59,7 @@ export function EcoRowItem(props: EcoRowItemProps) {
 	} = props;
 	/*
 	 * vue-ecosphere casts an absent `saved` to false (aria-pressed="false") but leaves an explicit
-	 * `undefined` alone (no aria-pressed), which is what EcoRowGroup's data rows pass. Same here.
+	 * `undefined` alone (no aria-pressed). Same here; EcoRowGroup passes a boolean.
 	 */
 	const pressed = saved === undefined && "saved" in props ? undefined : saved ? "true" : "false";
 	return (

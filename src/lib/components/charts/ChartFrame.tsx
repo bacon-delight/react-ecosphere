@@ -35,8 +35,8 @@ const NO_LEGEND: ChartLegendItem[] = [];
 function Legend({ items, first }: { items: ChartLegendItem[]; first?: boolean }) {
 	return (
 		<div className="legend legend--row" style={first ? { marginTop: 0 } : undefined}>
-			{items.map((l) => (
-				<div key={l.label} className={cx("legend__row", l.cls)} style={styleObject(l.style)}>
+			{items.map((l, li) => (
+				<div key={li} className={cx("legend__row", l.cls)} style={styleObject(l.style)}>
 					<span className={l.key === "key" ? "legend__key" : "legend__sw"}></span>
 					<span className="legend__label">{l.label}</span>
 					{l.n && <span className="legend__n">{l.n}</span>}

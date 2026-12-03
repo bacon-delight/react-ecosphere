@@ -182,9 +182,13 @@ export function EcoTreeViewNode({ node, depth, setsize, posinset, ancestors }: E
 							{node.more && node.state !== "loading" && node.state !== "error" && (
 								<li className="tree__state">
 									<p className="tree__msg">{node.more.message}</p>
-									<button className="btn btn--secondary btn--sm" type="button" onClick={() => ctx.more(node)}>
-										{node.more.label}
-									</button>
+									{ctx.renderMore ? (
+										ctx.renderMore(node)
+									) : (
+										<button className="btn btn--secondary btn--sm" type="button" onClick={() => ctx.more(node)}>
+											{node.more.label}
+										</button>
+									)}
 								</li>
 							)}
 						</>

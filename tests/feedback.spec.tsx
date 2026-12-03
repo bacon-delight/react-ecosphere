@@ -1077,3 +1077,76 @@ describe("EcoNotifications", () => {
 		expect(q(".empty").textContent).toBe("Nothing in sys");
 	});
 });
+
+describe("feedback fixes (1.2.1)", () => {
+	const items: EcoNotification[] = [
+		{ id: "1", title: "Kiara replied", unread: true },
+		{ id: "2", title: "Build finished" },
+	];
+
+	it("EcoNotifications with a controlled open moves focus into the panel", async () => {
+		function Host() {
+			const [open, setOpen] = useState(false);
+			return <EcoNotifications items={items} open={open} onOpenChange={setOpen} />;
+		}
+		const { container, unmount } = render(<Host />);
+		const bell = container.querySelector<HTMLButtonElement>("button.iconbtn")!;
+		act(() => bell.focus());
+		fireEvent.click(bell);
+		await flush();
+		expect(container.querySelector(".notif")!.classList.contains("is-open")).toBe(true);
+		expect(document.activeElement?.classList.contains("nrow")).toBe(true);
+		unmount();
+	});
+
+	it("EcoNotifications: the unread marker is a named image, not a labelled span", () => {
+		const { container } = render(<EcoNotifications items={items} />);
+		const dot = container.querySelector(".nrow__unread")!;
+		expect(dot.getAttribute("role")).toBe("img");
+		expect(dot.getAttribute("aria-label")).toBe("Unread");
+	});
+
+	it("EcoNotifications: Escape returns focus to a renderTrigger button", async () => {
+		const { container, unmount } = render(
+			<EcoNotifications
+				items={items}
+				renderTrigger={({ attrs }) => (
+					<button className="mine" type="button" {...attrs}>
+						Alerts
+					</button>
+				)}
+			/>,
+		);
+		const mine = container.querySelector<HTMLButtonElement>("button.mine")!;
+		act(() => mine.focus());
+		fireEvent.click(mine);
+		await flush();
+		expect(document.activeElement?.classList.contains("nrow")).toBe(true);
+		fireEvent.keyDown(container.querySelector(".notif")!, { key: "Escape" });
+		await flush();
+		expect(container.querySelector(".notif")!.classList.contains("is-open")).toBe(false);
+		expect(document.activeElement).toBe(mine);
+		unmount();
+	});
+
+	it("EcoMenu: no aria-labelledby to a missing trigger; the trigger names it when present", () => {
+		const menuItems: EcoMenuItem[] = [{ label: "Rename" }];
+		const bare = render(<EcoMenu items={menuItems} />).container;
+		expect(bare.querySelector('[role="menu"]')!.hasAttribute("aria-labelledby")).toBe(false);
+		const withTrigger = render(
+			<EcoMenu
+				items={menuItems}
+				renderTrigger={({ attrs }) => (
+					<button type="button" {...attrs}>
+						More
+					</button>
+				)}
+			/>,
+		).container;
+		const ref = withTrigger.querySelector('[role="menu"]')!.getAttribute("aria-labelledby")!;
+		expect(withTrigger.querySelector("button")!.id).toBe(ref);
+		const named = render(<EcoMenu items={menuItems} label="Row actions" />).container.querySelector('[role="menu"]')!;
+		expect(named.getAttribute("aria-label")).toBe("Row actions");
+		expect(named.hasAttribute("aria-labelledby")).toBe(false);
+	});
+});

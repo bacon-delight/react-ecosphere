@@ -3,6 +3,42 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.2.1 — 2026-12-03
+
+Pinned to vue-ecosphere 1.2.1; the same bug fixes, with parity kept.
+
+### Added
+
+- `EcoTreeView`: `renderMore(node)` replaces the "show more" button of every branch that has `more`
+  (vue-ecosphere's `#more` slot), e.g. with a link to the next page.
+
+### Fixed
+
+- Charts: the width observer follows the figure, so a chart that starts empty sizes itself once data
+  arrives. Area, bar, diverging, line and step-line charts are one tab stop (roving tabindex): arrow
+  keys, Home and End move between periods.
+- `EcoLineChart`: a line's `<title>` names the period of its own last point, and the hover dot no
+  longer doubles the end dot. Chart legends are keyed by position, so repeated names don't collide.
+- `EcoRowGroup`: rows without `saved` show `aria-pressed="false"`.
+- `EcoTreeView` (selectable): Enter and Space on a Retry or Show-more button stay with the button.
+- `EcoTable`: the server render no longer writes an `indeterminate` attribute on select-all.
+- `EcoFindings`: a passed `aria-labelledby` names the list instead of the default "Findings".
+- `EcoLeaderRow`: `onClick` reaches the plain row too, not only the selectable button.
+- `EcoListRow`: with a node `title`, the star and actions buttons are named by the title element.
+- `EcoTimeline`: the group variant has a wrapper `div`, so `className` and other attributes land.
+- `EcoNotifications`: closing returns focus to a `renderTrigger` button; the unread dot is
+  `role="img"` so its "Unread" name is read.
+- `EcoMenu`: no `aria-labelledby` pointing at a trigger that isn't rendered.
+- `EcoSelectButton`: without a label, the menu is named by `aria-label` or by its trigger.
+- `EcoSearchField`: the filter button's tooltip is `filterLabel`.
+- `EcoTimePicker`: sections are labelled groups, unchosen options report `aria-selected="false"`, and
+  the list has one tab stop.
+- `EcoDatePicker`: a controlled `open` that starts or turns true sets the panel up on the chosen
+  month and focuses the day, like the field's own button.
+- `EcoFilterChips`: Clear filters calls `onFilterChange` for each filter it clears.
+- `EcoTabs`: only the current tab carries `aria-controls`.
+- `EcoAppShell`: a drawer that mounts open moves focus into it and closes on Escape.
+
 ## 1.2.0 — 2026-12-03
 
 Matches vue-ecosphere 1.2.0: the stylesheet is copied from it, and the components carry its

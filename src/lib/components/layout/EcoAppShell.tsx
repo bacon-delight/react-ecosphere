@@ -110,6 +110,13 @@ export function EcoAppShell({
 	}, []); // eslint-disable-line react-hooks/exhaustive-deps
 	useWatch(rail, syncRail);
 
+	/* A shell that mounts with the drawer open (a controlled `open` already true) still moves focus
+	   into it and listens for Escape (Vue: an immediate watch). */
+	useEffect(() => {
+		if (!open) return;
+		document.addEventListener("keydown", onKey);
+		sidebarEl.current?.querySelector<HTMLElement>("a[href], button:not([disabled])")?.focus();
+	}, []); // eslint-disable-line react-hooks/exhaustive-deps
 	useWatch(open, (isOpen) => {
 		if (isOpen) {
 			document.addEventListener("keydown", onKey);

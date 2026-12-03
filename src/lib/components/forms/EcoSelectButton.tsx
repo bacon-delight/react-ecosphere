@@ -72,6 +72,7 @@ export function EcoSelectButton<V extends string | number>({
 	const autoId = useEcoId("sb");
 	const labelId = `${autoId}-l`;
 	const textId = `${autoId}-t`;
+	const triggerId = `${autoId}-b`;
 	const menuId = `${autoId}-m`;
 	const describedId = `${autoId}-d`;
 
@@ -142,6 +143,7 @@ export function EcoSelectButton<V extends string | number>({
 				aria-haspopup="menu"
 				aria-expanded={open ? "true" : "false"}
 				aria-controls={menuId}
+				id={!label && !ariaLabel ? triggerId : undefined}
 				aria-labelledby={label ? `${labelId} ${textId}` : undefined}
 				aria-label={label ? undefined : ariaLabel}
 				aria-describedby={error || hint ? describedId : undefined}
@@ -161,7 +163,8 @@ export function EcoSelectButton<V extends string | number>({
 				ref={menu}
 				className={cx("menu menu--select", { "is-open": open })}
 				role="menu"
-				aria-labelledby={label ? labelId : undefined}
+				aria-labelledby={label ? labelId : ariaLabel ? undefined : triggerId}
+				aria-label={label ? undefined : ariaLabel}
 				onKeyDown={onMenuKey}
 			>
 				<div className="menu__list">

@@ -37,7 +37,8 @@ interface Line {
 	style?: string;
 	name: string;
 	segments: Pt[][];
-	last?: Pt & { v: number };
+	/** The series' own last point with a value, and its index. */
+	last?: Pt & { v: number; i: number };
 	pts: (Pt | null)[];
 	emphasised: boolean;
 	slot: ChartSlot;
@@ -73,7 +74,7 @@ export function EcoLineChart({
 }: EcoLineChartProps) {
 	const fig = useRef<HTMLDivElement>(null);
 	const W = useChartWidth(fig, 640, width);
-	const { active, open, close, onKeyDown } = useChartHover(onActiveChange);
+	const { active, open, close, focus, tabIndexOf, onKeyDown } = useChartHover(onActiveChange);
 
 	const fmt = valueFormat ?? defaultFormat;
 	const tickFmt = tickFormat ?? fmt;
@@ -135,7 +136,7 @@ export function EcoLineChart({
 			style: grey ? "color:var(--text-disabled)" : undefined,
 			name: s.name,
 			segments,
-			last: li >= 0 ? { ...(pts[li] as Pt), v: s.values[li] as number } : undefined,
+			last: li >= 0 ? { ...(pts[li] as Pt), v: s.values[li] as number, i: li } : undefined,
 			pts,
 			emphasised: !grey,
 			slot: s.slot ?? (Math.min(j + 1, 6) as ChartSlot),
@@ -234,12 +235,12 @@ export function EcoLineChart({
 						const ap = active !== null ? l.pts[active] : null;
 						return (
 							<g key={j} className={l.cls || undefined} style={styleObject(l.style)} aria-hidden="true">
-								<title>{`${l.name}${l.last ? ` — ${labels[labels.length - 1]} ${fmt(l.last.v)}` : ""}`}</title>
+								<title>{`${l.name}${l.last ? ` — ${labels[l.last.i]} ${fmt(l.last.v)}` : ""}`}</title>
 								{l.segments.map((seg, k) => (
 									<polyline key={k} className="mk-line" points={pointsAttr(seg)} />
 								))}
 								{l.last && <circle className="mk-dot" cx={r1(l.last.x)} cy={r1(l.last.y)} r="4" />}
-								{active !== null && ap && active !== labels.length - 1 && (
+								{active !== null && ap && active !== l.last?.i && (
 									<circle className="mk-dot" cx={r1(ap.x)} cy={r1(ap.y)} r="4" />
 								)}
 								{showEnds && l.emphasised && l.last && (
@@ -259,12 +260,12 @@ export function EcoLineChart({
 								width={r1(layout.step)}
 								height={r1(layout.base - layout.top)}
 								rx="6"
-								tabIndex={0}
+								tabIndex={tabIndexOf(i, labels.length)}
 								role="img"
 								aria-label={hitLabel(i)}
 								onPointerEnter={() => open(i)}
 								onPointerLeave={close}
-								onFocus={() => open(i)}
+								onFocus={() => focus(i)}
 								onBlur={close}
 							/>
 						</g>
