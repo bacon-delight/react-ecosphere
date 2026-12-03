@@ -3,7 +3,7 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
-## 1.1.0 — unreleased
+## 1.1.0 — 2026-12-03
 
 First release: the Ecosphere Design System for React, matching vue-ecosphere 1.1.0.
 
