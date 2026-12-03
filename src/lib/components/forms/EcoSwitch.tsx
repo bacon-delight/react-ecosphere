@@ -59,6 +59,10 @@ export const EcoSwitch = forwardRef<HTMLInputElement, EcoSwitchProps>(function E
 					id={inputId}
 					checked={model}
 					onChange={(e) => {
+						/* Space and label clicks both arrive as a click on the input. While busy the model
+						   stays put and React restores the controlled `checked`; preventDefault on a
+						   controlled checkbox would leave the box ticked (React restores before the
+						   browser's cancel step). */
 						if (!busy) setModel(e.target.checked);
 					}}
 					className="switch__in"
@@ -69,11 +73,7 @@ export const EcoSwitch = forwardRef<HTMLInputElement, EcoSwitchProps>(function E
 					aria-checked={model ? "true" : "false"}
 					aria-busy={busy ? "true" : undefined}
 					aria-describedby={hasHint ? hintId : undefined}
-					onClick={(e) => {
-						onClick?.(e);
-						/* Space and label clicks both arrive as a click on the input: cancel it while busy. */
-						if (busy) e.preventDefault();
-					}}
+					onClick={onClick}
 				/>
 				<span className="switch__track" aria-hidden="true">
 					<span className="switch__thumb"></span>
