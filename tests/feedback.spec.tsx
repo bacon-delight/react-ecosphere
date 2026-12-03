@@ -601,6 +601,11 @@ describe("useConfirm", () => {
 		expect(dlg.querySelector(".dlg__t")!.textContent).toBe("Delete this report?");
 		expect(dlg.querySelector(".dlg__s")!.textContent).toBe("It disappears for everyone. This cannot be undone.");
 		expect(dlg.querySelector(".dlg__body")).toBeNull();
+		// A confirmation interrupts for a decision, and its consequence is read out as it opens.
+		expect(dlg.getAttribute("role")).toBe("alertdialog");
+		expect(document.getElementById(dlg.getAttribute("aria-describedby")!)!.textContent).toBe(
+			"It disappears for everyone. This cannot be undone.",
+		);
 		const buttons = dlg.querySelectorAll<HTMLButtonElement>(".dlg__f .btn");
 		expect(buttons[0].textContent!.trim()).toBe("Keep it");
 		expect(buttons[1].classList.contains("btn--danger")).toBe(true);
@@ -1148,5 +1153,25 @@ describe("feedback fixes (1.2.1)", () => {
 		const named = render(<EcoMenu items={menuItems} label="Row actions" />).container.querySelector('[role="menu"]')!;
 		expect(named.getAttribute("aria-label")).toBe("Row actions");
 		expect(named.hasAttribute("aria-labelledby")).toBe(false);
+	});
+});
+
+describe("EcoDialog descriptions (1.2.2)", () => {
+	it("the subtitle describes the dialog", async () => {
+		const { unmount } = render(<EcoDialog open title="Delete route?" subtitle="Everything routed here stops on save." confirmLabel="Delete" />);
+		await flush();
+		const dlg = q<HTMLElement>(".dlg");
+		expect(dlg.getAttribute("role")).toBe("dialog");
+		expect(document.getElementById(dlg.getAttribute("aria-describedby")!)!.textContent).toBe("Everything routed here stops on save.");
+		unmount();
+	});
+
+	it("is an alertdialog with alert, and has no description without a subtitle", async () => {
+		const { unmount } = render(<EcoDialog open title="Leave without saving?" alert confirmLabel="Leave" />);
+		await flush();
+		const dlg = q<HTMLElement>(".dlg");
+		expect(dlg.getAttribute("role")).toBe("alertdialog");
+		expect(dlg.hasAttribute("aria-describedby")).toBe(false);
+		unmount();
 	});
 });

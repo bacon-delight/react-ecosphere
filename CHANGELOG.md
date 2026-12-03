@@ -3,6 +3,24 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.2.2 — 2026-12-03
+
+Pinned to vue-ecosphere 1.2.2.
+
+### Added
+
+- `EcoDialog`: `alert` (default `false`) renders `role="alertdialog"`, for a dialog that interrupts to
+  ask for a decision.
+
+### Fixed
+
+- `EcoTabs` (and the notification tabs): a row of tabs wider than its container scrolls sideways
+  inside it instead of widening the page (stylesheet from vue-ecosphere 1.2.2).
+- `EcoDialog`: the subtitle describes the dialog (`aria-describedby`), so it is read with the title.
+- `useConfirm()` / `EcoConfirmHost`: a confirmation is an `alertdialog` described by its `text`.
+- `EcoCheckbox` and `EcoSwitch`: a label with no hint is wrapped in a `<span>`, so inline links in it
+  stay in one line of text instead of each becoming a row.
+
 ## 1.2.1 — 2026-12-03
 
 Pinned to vue-ecosphere 1.2.1; the same bug fixes, with parity kept.

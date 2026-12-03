@@ -87,7 +87,9 @@ export const EcoSwitch = forwardRef<HTMLInputElement, EcoSwitchProps>(function E
 					</span>
 				</span>
 			) : filled(content) ? (
-				<span className="switch__b">{content}</span>
+				<span className="switch__b">
+					<span>{content}</span>
+				</span>
 			) : null}
 		</label>
 	);
