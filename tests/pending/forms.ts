@@ -1,24 +1,2 @@
 /** forms: vue-ecosphere exports not yet ported. Delete each name as its port lands (with a parity case). */
-export default [
-	"EcoField",
-	"EcoFieldGrid",
-	"EcoTextField",
-	"EcoTextarea",
-	"EcoCheckbox",
-	"EcoCheckboxGroup",
-	"EcoSwitch",
-	"EcoSearchField",
-	"EcoNumberField",
-	"EcoEmailField",
-	"EcoPhoneField",
-	"EcoOtpField",
-	"EcoSelect",
-	"EcoSelectButton",
-	"EcoChoicePills",
-	"EcoSegmented",
-	"EcoCycleSelect",
-	"EcoDatePicker",
-	"EcoTimePicker",
-	"EcoComposer",
-	"EcoFileUpload",
-] as string[];
+export default [] as string[];
