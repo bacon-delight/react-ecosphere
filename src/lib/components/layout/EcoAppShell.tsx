@@ -24,12 +24,15 @@ export interface EcoAppShellProps extends HTMLAttributes<HTMLDivElement> {
 	 */
 	contentTag?: "main" | "div";
 	/**
-	 * Topbar style: `static` (in flow, frosted), `inset` (lifts into a floating glass bar on
-	 * scroll), `island` (lifts into a centred glass capsule) or `none` (no topbar on desktop;
-	 * `user` sits in the sidebar foot).
+	 * Topbar style: `inset` (default, recommended: lifts into a floating glass bar on scroll),
+	 * `island` (lifts into a centred glass capsule), `static` (in flow, frosted) or `none` (no
+	 * topbar on desktop; `user` sits in the sidebar foot).
 	 */
 	topbarStyle?: "static" | "inset" | "island" | "none";
-	/** With `inset` or `island`: hide the bar while scrolling down, show it on any scroll up. */
+	/**
+	 * With `inset` or `island`: hide the bar while scrolling down, show it on any scroll up.
+	 * Turn it on per page (long reading, long forms), for example from the route's data.
+	 */
 	topbarAutoHide?: boolean;
 	/**
 	 * The element that scrolls, or a CSS selector for it, for the floating topbar to follow.
@@ -67,11 +70,12 @@ export interface EcoAppShellProps extends HTMLAttributes<HTMLDivElement> {
  * (`data-rail` on `body`), not a theme. Below 1024px the sidebar becomes an off-canvas
  * drawer opened from the topbar burger.
  *
- * The topbar has four styles. `static` is the in-flow bar with a frosted veil. `inset` and
- * `island` stick to the top: transparent at rest, they lift into a floating glass bar (or a
- * centred glass capsule) once the page scrolls, with a lit hairline instead of a shadow.
- * `topbarAutoHide` slides a floating bar away while you scroll down and brings it back the
- * moment you scroll up. `none` drops the topbar on desktop: `user` moves to the sidebar foot,
+ * The topbar has four styles. `inset`, the default and the recommended one, sticks to the top:
+ * transparent at rest, it lifts into a floating glass bar once the page scrolls, with a lit
+ * hairline instead of a shadow. `island` does the same as a centred glass capsule, and `static`
+ * is the older in-flow bar with a frosted veil. `topbarAutoHide` slides a floating bar away while
+ * you scroll down and brings it back the moment you scroll up: turn it on for the pages that need
+ * the room (long reading, long forms), not app-wide. `none` drops the topbar on desktop: `user` moves to the sidebar foot,
  * beside the rail button (below 1024px a slim bar keeps the burger).
  *
  * It renders three siblings (sidebar, scrim, main): `className`, `style` and other attributes
@@ -85,7 +89,7 @@ export function EcoAppShell({
 	sidebarLabel = "Main",
 	navLabel = "Primary",
 	contentTag = "main",
-	topbarStyle = "static",
+	topbarStyle = "inset",
 	topbarAutoHide = false,
 	scroller = null,
 	rail: railProp,

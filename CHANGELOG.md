@@ -3,6 +3,16 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.5.0 — 2026-12-04
+
+The app shell of [vue-ecosphere 1.5.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.5.0).
+
+### Changed
+
+- `EcoAppShell`'s `topbarStyle` defaults to `inset`, the floating glass topbar, and is the
+  recommended one. Pass `topbarStyle="static"` for the previous in-flow bar. Turn on
+  `topbarAutoHide` only on the pages that need the room.
+
 ## 1.4.0 — 2026-12-04
 
 The stylesheet and app shell of [vue-ecosphere 1.4.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.4.0).
