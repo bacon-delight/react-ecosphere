@@ -3,6 +3,24 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.4.0 — 2026-12-04
+
+The stylesheet and app shell of [vue-ecosphere 1.4.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.4.0).
+
+### Added
+
+- `EcoAppShell` `topbarStyle`: `static` (default), `inset` or `island` (a floating glass topbar that
+  lifts as the page scrolls, with no shadow), or `none` (no topbar on desktop; `user` sits in the
+  sidebar foot beside the collapse button).
+- `topbarAutoHide` hides a floating topbar while scrolling down and shows it on any scroll up;
+  `scroller` points it at a scrolling container instead of the document.
+- `user` prop: the signed-in user, after `topbarEnd` or in the sidebar with `topbarStyle="none"`.
+
+### Fixed
+
+- A free-form screen in the work area gets the page's top, right and bottom spacing, so it no
+  longer starts flush under the topbar.
+
 ## 1.3.0 — 2026-12-04
 
 The stylesheet of [vue-ecosphere 1.3.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.3.0).

@@ -64,6 +64,23 @@ export default [
 		},
 	},
 
+	{
+		name: "floating island topbar with auto-hide, user at the end",
+		component: "EcoAppShell",
+		props: { topbarStyle: "island", topbarAutoHide: true, where: "Requests" },
+		vueSlots: { user: () => h("button", { class: "avatar", type: "button" }, "AJ") },
+		react: { user: <button className="avatar" type="button">AJ</button> },
+	},
+	{ name: "inset topbar", component: "EcoAppShell", props: { topbarStyle: "inset" } },
+	{
+		name: "no topbar: user in the sidebar foot",
+		component: "EcoAppShell",
+		props: { topbarStyle: "none" },
+		vueSlots: { user: () => h("button", { class: "avatar", type: "button" }, "AJ"), "sidebar-foot": () => h("span", { class: "foot" }, "v1") },
+		react: { user: <button className="avatar" type="button">AJ</button>, sidebarFoot: <span className="foot">v1</span> },
+	},
+	{ name: "no topbar, no user: rail button alone", component: "EcoAppShell", props: { topbarStyle: "none" } },
+
 	{ name: "active with icon and count", component: "EcoNavItem", props: { label: "Requests", icon: "mail-line", href: "/requests", active: true, count: 4 } },
 	{ name: "inactive, string count", component: "EcoNavItem", props: { label: "Search", href: "/search", count: "12" } },
 	{ name: "empty count is hidden", component: "EcoNavItem", props: { label: "Search", href: "/search", count: "" } },

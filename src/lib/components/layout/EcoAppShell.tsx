@@ -1,4 +1,4 @@
-import { useEffect, useRef, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { cx } from "../../internal/cx";
 import { useControllableState } from "../../internal/useControllableState";
 import { useWatch } from "../../internal/layout-watch";
@@ -23,6 +23,19 @@ export interface EcoAppShellProps extends HTMLAttributes<HTMLDivElement> {
 	 * when `children` render their own `<main>`, so there is never more than one.
 	 */
 	contentTag?: "main" | "div";
+	/**
+	 * Topbar style: `static` (in flow, frosted), `inset` (lifts into a floating glass bar on
+	 * scroll), `island` (lifts into a centred glass capsule) or `none` (no topbar on desktop;
+	 * `user` sits in the sidebar foot).
+	 */
+	topbarStyle?: "static" | "inset" | "island" | "none";
+	/** With `inset` or `island`: hide the bar while scrolling down, show it on any scroll up. */
+	topbarAutoHide?: boolean;
+	/**
+	 * The element that scrolls, or a CSS selector for it, for the floating topbar to follow.
+	 * Omit for the document.
+	 */
+	scroller?: HTMLElement | string | null;
 	/** Collapsed to the rail (controlled; v-model:rail). Mirrored onto `document.body` as `data-rail`. */
 	rail?: boolean;
 	defaultRail?: boolean;
@@ -41,6 +54,8 @@ export interface EcoAppShellProps extends HTMLAttributes<HTMLDivElement> {
 	topbar?: ReactNode;
 	/** Controls at the end of the topbar (notifications, account). */
 	topbarEnd?: ReactNode;
+	/** The signed-in user (avatar, account menu): after `topbarEnd`, or in the sidebar foot with `topbarStyle="none"` (vue-ecosphere's `#user` slot). */
+	user?: ReactNode;
 	/** The work area. */
 	children?: ReactNode;
 }
@@ -51,6 +66,13 @@ export interface EcoAppShellProps extends HTMLAttributes<HTMLDivElement> {
  * the product name with its qualifier muted. Collapsing to the rail is a layout state
  * (`data-rail` on `body`), not a theme. Below 1024px the sidebar becomes an off-canvas
  * drawer opened from the topbar burger.
+ *
+ * The topbar has four styles. `static` is the in-flow bar with a frosted veil. `inset` and
+ * `island` stick to the top: transparent at rest, they lift into a floating glass bar (or a
+ * centred glass capsule) once the page scrolls, with a lit hairline instead of a shadow.
+ * `topbarAutoHide` slides a floating bar away while you scroll down and brings it back the
+ * moment you scroll up. `none` drops the topbar on desktop: `user` moves to the sidebar foot,
+ * beside the rail button (below 1024px a slim bar keeps the burger).
  *
  * It renders three siblings (sidebar, scrim, main): `className`, `style` and other attributes
  * land on `.main`.
@@ -63,6 +85,9 @@ export function EcoAppShell({
 	sidebarLabel = "Main",
 	navLabel = "Primary",
 	contentTag = "main",
+	topbarStyle = "static",
+	topbarAutoHide = false,
+	scroller = null,
 	rail: railProp,
 	defaultRail = false,
 	onRailChange,
@@ -74,6 +99,7 @@ export function EcoAppShell({
 	sidebarFoot,
 	topbar,
 	topbarEnd,
+	user,
 	className,
 	children,
 	...rest
@@ -136,6 +162,60 @@ export function EcoAppShell({
 		[onKey],
 	);
 
+	/* Floating topbar: lifted once the page leaves the top; hidden while scrolling down. */
+	const floating = topbarStyle === "inset" || topbarStyle === "island";
+	const [lifted, setLifted] = useState(false);
+	const [hidden, setHidden] = useState(false);
+	const autoHideRef = useRef(topbarAutoHide);
+	autoHideRef.current = topbarAutoHide;
+	useEffect(() => {
+		if (!topbarAutoHide) setHidden(false);
+	}, [topbarAutoHide]);
+	useEffect(() => {
+		setLifted(false);
+		setHidden(false);
+		if (typeof window === "undefined" || !floating) return;
+		const custom = typeof scroller === "string" ? document.querySelector<HTMLElement>(scroller) : scroller;
+		const target: HTMLElement | Window = custom ?? window;
+		const read = () => (target instanceof Window ? target.scrollY : target.scrollTop);
+		let lastY = read();
+		let frame = 0;
+		setLifted(lastY > 8);
+		const onFrame = () => {
+			frame = 0;
+			const y = read();
+			const dy = y - lastY;
+			setLifted(y > 8);
+			if (!autoHideRef.current || y <= 8) setHidden(false);
+			else if (dy > 6 && y > 160) setHidden(true);
+			else if (dy < -4) setHidden(false);
+			lastY = y;
+		};
+		const onScroll = () => {
+			if (!frame) frame = requestAnimationFrame(onFrame);
+		};
+		target.addEventListener("scroll", onScroll, { passive: true });
+		return () => {
+			target.removeEventListener("scroll", onScroll);
+			if (frame) cancelAnimationFrame(frame);
+		};
+	}, [floating, topbarStyle, scroller]);
+
+	const railButton = (
+		<button
+			className="railbtn"
+			type="button"
+			data-tip={railLabel}
+			aria-label={railLabel}
+			aria-expanded={!rail}
+			aria-controls={sidebarId}
+			onClick={() => setRail(!rail)}
+		>
+			<EcoIcon name="arrow-left-s-line" />
+		</button>
+	);
+	const userInSidebar = topbarStyle === "none" && user != null && user !== false;
+
 	/** Following a link inside the drawer closes it. */
 	const onNavClick = (e: MouseEvent<HTMLElement>) => {
 		if (open && (e.target as HTMLElement | null)?.closest("a")) setOpen(false);
@@ -168,22 +248,25 @@ export function EcoAppShell({
 				<div className="sidebar__spacer"></div>
 				<div className="sidebar__foot">
 					{sidebarFoot}
-					<button
-						className="railbtn"
-						type="button"
-						data-tip={railLabel}
-						aria-label={railLabel}
-						aria-expanded={!rail}
-						aria-controls={sidebarId}
-						onClick={() => setRail(!rail)}
-					>
-						<EcoIcon name="arrow-left-s-line" />
-					</button>
+					{userInSidebar ? (
+						<div className="sidebar__me">
+							<div className="sidebar__user">{user}</div>
+							{railButton}
+						</div>
+					) : (
+						railButton
+					)}
 				</div>
 			</aside>
 			<div className={cx("scrim", { "is-open": open })} aria-hidden="true" onClick={() => setOpen(false)}></div>
 			<div className={cx("main", className)} {...rest}>
-				<header className="topbar">
+				<header
+					className={cx("topbar", {
+						[`topbar--${topbarStyle}`]: topbarStyle !== "static",
+						"is-lifted": floating && lifted,
+						"is-hidden": floating && hidden,
+					})}
+				>
 					<button
 						ref={burgerEl}
 						className="iconbtn topbar__burger"
@@ -197,6 +280,7 @@ export function EcoAppShell({
 					</button>
 					{topbar ?? <p className="topbar__where">{where}</p>}
 					{topbarEnd}
+					{topbarStyle !== "none" && user}
 				</header>
 				{contentTag === "div" ? <div className="work">{children}</div> : <main className="work">{children}</main>}
 			</div>
