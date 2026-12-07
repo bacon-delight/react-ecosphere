@@ -3,6 +3,14 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## Unreleased
+
+### Changed
+
+- CI: the agent-reports labeller runs on `pull_request` instead of `pull_request_target`, which GitHub
+  blocks on public repositories by default, so it no longer fails at startup. Pull requests from forks
+  are skipped, since their token can't add labels.
+
 ## 1.5.0 — 2026-12-04
 
 The app shell of [vue-ecosphere 1.5.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.5.0).
