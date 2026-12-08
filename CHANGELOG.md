@@ -38,6 +38,12 @@ release: the stylesheet and the parity tests come from the pinned `vue-ecosphere
 - **An open menu, picker or notifications panel stays inside the viewport.** One that would leave
   it is nudged back, and again when the window is resized, so it cannot make a phone page scroll
   sideways (WCAG 1.4.10).
+- **Pagination works on a phone and a tablet**, with the stylesheet of that release. Below 1024px
+  every page button of an `EcoPagination` activated the last one in its pager ("Next page"), and a
+  band across the middle of a small button's nearest positioned ancestor activated that button.
+  The stylesheet of 1.5.0 has this. The same stylesheet gives the number field's steppers, the
+  split button's caret and a table's sort button the invisible 44px-high touch hit area that icon
+  buttons and small buttons have.
 - With the stylesheet of that release: text contrast in both themes, 24px targets for the number
   field's steppers and a filter chip's clear button, closed menus that take no space, and
   segmented controls, one-time codes, pagination, card heads, filter chips and horizontal steps
