@@ -3,10 +3,10 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
-## Unreleased
+## 1.6.0 — 2026-12-08
 
-The accessibility fixes of vue-ecosphere's next release, in the same markup. They need that
-release: the stylesheet and the parity tests come from the pinned `vue-ecosphere` devDependency.
+The accessibility fixes of [vue-ecosphere 1.6.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.6.0),
+in the same markup, with that release's stylesheet.
 
 ### Added
 
@@ -45,9 +45,9 @@ release: the stylesheet and the parity tests come from the pinned `vue-ecosphere
   split button's caret and a table's sort button the invisible 44px-high touch hit area that icon
   buttons and small buttons have.
 - With the stylesheet of that release: text contrast in both themes, 24px targets for the number
-  field's steppers and a filter chip's clear button, closed menus that take no space, and
-  segmented controls, one-time codes, pagination, card heads, filter chips and horizontal steps
-  that fit a 320px screen.
+  field's steppers, a filter chip's clear button and a checkbox without a label, closed menus that
+  take no space, and segmented controls, one-time codes, pagination, card heads, filter chips and
+  horizontal steps that fit a 320px screen.
 
 ### Changed
 

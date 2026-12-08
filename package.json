@@ -1,6 +1,6 @@
 {
 	"name": "react-ecosphere",
-	"version": "1.5.0",
+	"version": "1.6.0",
 	"description": "Ecosphere Design System for React: an accessible UI component library for data-heavy apps, with data tables, charts, forms, design tokens and a dark theme. Same components and stylesheet as vue-ecosphere.",
 	"type": "module",
 	"license": "MIT",
