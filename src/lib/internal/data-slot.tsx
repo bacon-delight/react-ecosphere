@@ -16,11 +16,12 @@ export function has(node: ReactNode): boolean {
 
 /**
  * A status badge from data, as the data rows render it: `badge badge--<tone>` (default `neutral`)
- * with the leading `badge__dot` when `dot` is true.
+ * with the leading `badge__dot` when `dot` is true. `id` is for a row that describes its button
+ * by the badge.
  */
-export function DataBadge({ badge, dot }: { badge: EcoDataBadge; dot: boolean }) {
+export function DataBadge({ badge, dot, id }: { badge: EcoDataBadge; dot: boolean; id?: string }) {
 	return (
-		<span className={cx("badge", `badge--${badge.tone ?? "neutral"}`)}>
+		<span id={id} className={cx("badge", `badge--${badge.tone ?? "neutral"}`)}>
 			{dot && <span className="badge__dot" aria-hidden="true"></span>}
 			{badge.label}
 		</span>

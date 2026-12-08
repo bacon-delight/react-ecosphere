@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type HTMLAttributes, ty
 import { cx } from "../../internal/cx";
 import { has } from "../../internal/data-slot";
 import { useControllableState } from "../../internal/useControllableState";
+import { useScrollable } from "../../internal/useScrollable";
 import { useEcoId } from "../../hooks/useEcoId";
 import type { EcoRowExpandable, EcoRowKey, EcoRowToggleLabel, EcoTableColumn, EcoTableRow, EcoTableSort } from "./types";
 
@@ -30,6 +31,8 @@ export interface EcoTableProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
 	rowKey?: string | ((row: EcoTableRow) => EcoRowKey);
 	/** Visually hidden caption naming the table. */
 	caption?: string;
+	/** Accessible name of the scroll wrapper while it scrolls, when there is no `caption`. */
+	scrollLabel?: string;
 	compact?: boolean;
 	/** Header stays put while the body scrolls (`table--sticky`). */
 	sticky?: boolean;
@@ -128,6 +131,7 @@ export function EcoTable({
 	rows,
 	rowKey = "id",
 	caption,
+	scrollLabel = "Table",
 	compact,
 	sticky,
 	nowrap,
@@ -169,6 +173,9 @@ export function EcoTable({
 	const [sort, setSort] = useControllableState<EcoTableSort | null>(sortProp, defaultSort, onSortChange);
 	const [expanded, setExpanded] = useControllableState(expandedProp, defaultExpanded, onExpandedChange);
 	const [scrolled, setScrolled] = useState(false);
+	/* While the wrapper scrolls it is a tab stop, so the arrow keys can scroll it. */
+	const wrap = useRef<HTMLDivElement>(null);
+	const scrollable = useScrollable(wrap);
 	const uid = useEcoId("tbl");
 
 	const keyOf = (row: EcoTableRow): EcoRowKey => (typeof rowKey === "function" ? rowKey(row) : (row[rowKey] as EcoRowKey));
@@ -334,7 +341,11 @@ export function EcoTable({
 	return (
 		<div
 			className={cx(wrapClass, { "is-scrolled": scrolled }, className)}
+			tabIndex={scrollable ? 0 : undefined}
+			role={scrollable ? "group" : undefined}
+			aria-label={scrollable ? caption || scrollLabel : undefined}
 			{...rest}
+			ref={wrap}
 			onScroll={(e) => {
 				setScrolled(e.currentTarget.scrollLeft > 0);
 				onScroll?.(e);

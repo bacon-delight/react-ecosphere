@@ -209,7 +209,10 @@ export function EcoSelect<V extends string | number>({
 	const isInvalid = invalid || !!error;
 	const hasField = !!(label || hint || error);
 	const listLabelledby = label ? labelId : labelledbyProp;
-	const labelledby = [listLabelledby, selected ? valueId : undefined].filter(Boolean).join(" ") || undefined;
+	/* The searchable trigger is a plain button, so its name has to hold what it shows: the label and
+	   the value, or the label and the placeholder while nothing is chosen. */
+	const showsValue = selected || (searchable && listLabelledby);
+	const labelledby = [listLabelledby, showsValue ? valueId : undefined].filter(Boolean).join(" ") || undefined;
 	const canClear = !!clearable && !disabled && model != null;
 	const status = !open ? "" : loading ? loadingText : rows.length ? "" : (emptyText ?? (query.trim() ? "No matches" : "No options"));
 

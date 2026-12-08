@@ -418,7 +418,7 @@ describe("EcoDataTable", () => {
 });
 
 describe("EcoListRow", () => {
-	it("calls onOpen on Enter, Space and click, but not from its own buttons", () => {
+	it("calls onOpen from its title button, but not from its own buttons", () => {
 		const onOpen = vi.fn();
 		const onMore = vi.fn();
 		const onStarredChange = vi.fn();
@@ -426,13 +426,15 @@ describe("EcoListRow", () => {
 			<EcoListRow title="Deploy request" subtitle="Release 4.12" meta="2:20 PM" onOpen={onOpen} onMore={onMore} onStarredChange={onStarredChange} />,
 		);
 		const row = container.querySelector<HTMLElement>(".listrow")!;
-		expect(row.getAttribute("role")).toBe("button");
-		fireEvent.keyDown(row, { key: "Enter" });
+		expect(row.hasAttribute("role")).toBe(false);
+		expect(row.hasAttribute("tabindex")).toBe(false);
+		// The title button is the row's one way in: its hit area covers the row in CSS, and a
+		// button takes Enter and Space natively.
+		const title = container.querySelector<HTMLElement>("button.listrow__t")!;
+		fireEvent.click(title);
 		expect(onOpen).toHaveBeenCalledTimes(1);
-		fireEvent.keyDown(row, { key: " " });
+		fireEvent.click(title);
 		expect(onOpen).toHaveBeenCalledTimes(2);
-		fireEvent.click(row);
-		expect(onOpen).toHaveBeenCalledTimes(3);
 
 		const star = container.querySelector<HTMLElement>(".listrow__lead")!;
 		expect(star.getAttribute("aria-label")).toBe("Star Deploy request");
@@ -444,7 +446,7 @@ describe("EcoListRow", () => {
 		const more = container.querySelector<HTMLElement>(".listrow__more")!;
 		fireEvent.click(more);
 		expect(onMore).toHaveBeenCalledTimes(1);
-		expect(onOpen).toHaveBeenCalledTimes(3);
+		expect(onOpen).toHaveBeenCalledTimes(2);
 	});
 
 	it("is controlled through starred / onStarredChange", () => {
@@ -462,14 +464,17 @@ describe("EcoListRow", () => {
 });
 
 describe("EcoRowItem and EcoRowGroup", () => {
-	it("opens from the row and acts from its buttons without opening", () => {
+	it("opens from its name button and acts from its buttons without opening", () => {
 		const onOpen = vi.fn();
 		const onSave = vi.fn();
 		const onAction = vi.fn();
 		const { container } = render(<EcoRowItem name="Asha Rao" onOpen={onOpen} onSave={onSave} onAction={onAction} />);
 		const row = container.firstElementChild as HTMLElement;
-		fireEvent.keyDown(row, { key: "Enter" });
-		fireEvent.click(row);
+		expect(row.hasAttribute("role")).toBe(false);
+		expect(row.hasAttribute("tabindex")).toBe(false);
+		const nameButton = container.querySelector<HTMLElement>("button.rowitem__n")!;
+		fireEvent.click(nameButton);
+		fireEvent.click(nameButton);
 		expect(onOpen).toHaveBeenCalledTimes(2);
 		const save = screen.getByRole("button", { name: "Save Asha Rao" });
 		expect(save.getAttribute("aria-pressed")).toBe("false");
@@ -687,7 +692,7 @@ describe("EcoTreeView", () => {
 		});
 		expect(ev.defaultPrevented).toBe(false);
 
-		fireEvent.click(items()[0].querySelector(".tree__item")!);
+		fireEvent.click(items()[0]);
 		expect(items()[0].getAttribute("aria-expanded")).toBe("true");
 		fireEvent.click(screen.getByText("Kirkstall depot"));
 		expect(screen.getByRole("treeitem", { name: "Kirkstall depot" }).getAttribute("aria-selected")).toBe("true");
@@ -697,14 +702,15 @@ describe("EcoTreeView", () => {
 		const onSelect = vi.fn();
 		render(<EcoTreeView nodes={nodes} selectable multiple selectParents defaultSelected={["york"]} onSelect={onSelect} />);
 		expect(screen.getByRole("tree").getAttribute("aria-multiselectable")).toBe("true");
-		const leeds = screen.getByRole("treeitem", { name: "Leeds branch" });
+		// An item is named by what its row shows: the label, then its meta.
+		const leeds = screen.getByRole("treeitem", { name: /^Leeds branch/ });
 		// The roving tab stop starts on the first selected visible item.
-		expect(screen.getByRole("treeitem", { name: "York branch" }).getAttribute("tabindex")).toBe("0");
-		fireEvent.click(leeds.querySelector(".tree__item")!);
+		expect(screen.getByRole("treeitem", { name: /^York branch/ }).getAttribute("tabindex")).toBe("0");
+		fireEvent.click(leeds);
 		expect(onSelect).toHaveBeenLastCalledWith(nodes[0]);
 		expect(leeds.getAttribute("aria-selected")).toBe("true");
-		expect(screen.getByRole("treeitem", { name: "York branch" }).getAttribute("aria-selected")).toBe("true");
-		fireEvent.click(leeds.querySelector(".tree__item")!);
+		expect(screen.getByRole("treeitem", { name: /^York branch/ }).getAttribute("aria-selected")).toBe("true");
+		fireEvent.click(leeds);
 		expect(leeds.getAttribute("aria-selected")).toBe("false");
 	});
 

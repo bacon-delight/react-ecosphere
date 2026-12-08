@@ -2,6 +2,7 @@ import { useEffect, useRef, type HTMLAttributes, type KeyboardEvent, type ReactN
 import { cx } from "../../internal/cx";
 import { useControllableState } from "../../internal/useControllableState";
 import { useWatch } from "../../internal/layout-watch";
+import { useScrollable } from "../../internal/useScrollable";
 import { EcoIcon } from "../general/EcoIcon";
 import type { StatusTone } from "../../types";
 import type { ThreadDay, ThreadItem, ThreadMessage } from "./types";
@@ -114,6 +115,8 @@ export function EcoThread({
 	const ph = placeholder ?? `Message ${firstName}`;
 
 	const scrollEl = useRef<HTMLDivElement | null>(null);
+	/* While the messages scroll, the list is a tab stop, so the arrow keys can scroll it. */
+	const scrollable = useScrollable(scrollEl);
 	const input = useRef<HTMLTextAreaElement | null>(null);
 	const growNext = useRef(false);
 
@@ -214,7 +217,14 @@ export function EcoThread({
 							{last && <span className="thread__last">{last}</span>}
 						</div>
 					)}
-					<div ref={scrollEl} className="th__scroll" style={{ padding: 0 }}>
+					<div
+						ref={scrollEl}
+						className="th__scroll"
+						style={{ padding: 0 }}
+						tabIndex={scrollable ? 0 : undefined}
+						role={scrollable ? "group" : undefined}
+						aria-label={scrollable ? "Messages" : undefined}
+					>
 						<div className={cx("chat", { "chat--stacked": stacked, "chat--tint": tint, "chat--noav": noAvatars, "chat--stamps": stamps })}>
 							{children ?? rows}
 						</div>

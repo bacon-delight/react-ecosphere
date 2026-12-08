@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../../internal/cx";
-import { useOutsideClick } from "../../internal/overlay";
+import { useOutsideClick, useViewportFit } from "../../internal/overlay";
 import { useControllableState } from "../../internal/useControllableState";
 import { useEcoId } from "../../hooks/useEcoId";
 import { EcoIcon } from "../general/EcoIcon";
@@ -168,6 +168,7 @@ export function EcoNotifications({
 	};
 
 	useOutsideClick(open, root, () => close(false));
+	useViewportFit(open, root);
 
 	const attrs: EcoNotificationsTriggerAttrs = {
 		"aria-haspopup": "dialog",

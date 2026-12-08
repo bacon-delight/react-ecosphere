@@ -1,6 +1,7 @@
-import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
+import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cx } from "../../internal/cx";
 import { DataBadge, has } from "../../internal/data-slot";
+import { useEcoId } from "../../hooks/useEcoId";
 import type { EcoDataBadge, EcoScoreStep } from "./types";
 
 export interface EcoRowItemProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
@@ -22,8 +23,8 @@ export interface EcoRowItemProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
 	selected?: boolean;
 	/** Replaces the status badge, save button and primary (`#actions`). */
 	actions?: ReactNode;
-	/** The row was clicked, or Enter / Space pressed while it has focus. */
-	onOpen?: (event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => void;
+	/** The row was opened: a click anywhere on it, or Enter / Space on its name button. */
+	onOpen?: (event: MouseEvent<HTMLButtonElement>) => void;
 	onSave?: () => void;
 	onAction?: () => void;
 }
@@ -32,7 +33,10 @@ const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
 /**
  * RowItem — one row of a RowGroup: avatar, a name with its `score` pill, a qualifier line,
- * then a status badge and the row's actions. The row itself opens (role=button).
+ * then a status badge and the row's actions. The name is the row's button: it takes Tab, Enter and
+ * Space, is described by the score, qualifier and status, and its hit area is stretched over the
+ * whole row in CSS. The row itself has no role and no handler, so its action buttons stay real
+ * buttons to a screen reader.
  */
 export function EcoRowItem(props: EcoRowItemProps) {
 	const {
@@ -53,33 +57,22 @@ export function EcoRowItem(props: EcoRowItemProps) {
 		onSave,
 		onAction,
 		className,
-		onClick,
-		onKeyDown,
 		...rest
 	} = props;
+	const uid = useEcoId("ri");
+	const scoreId = `${uid}-s`;
+	const hintId = `${uid}-h`;
+	const statusId = `${uid}-b`;
+	/** What the name button is described by: the rest of the row's text. */
+	const describedby =
+		[score && scoreId, hint && hintId, !has(actions) && status && statusId].filter(Boolean).join(" ") || undefined;
 	/*
 	 * vue-ecosphere casts an absent `saved` to false (aria-pressed="false") but leaves an explicit
 	 * `undefined` alone (no aria-pressed). Same here; EcoRowGroup passes a boolean.
 	 */
 	const pressed = saved === undefined && "saved" in props ? undefined : saved ? "true" : "false";
 	return (
-		<div
-			className={cx("rowitem", { "is-sel": selected }, className)}
-			role="button"
-			tabIndex={0}
-			{...rest}
-			onClick={(e) => {
-				onOpen?.(e);
-				onClick?.(e);
-			}}
-			onKeyDown={(e) => {
-				if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-					e.preventDefault();
-					onOpen?.(e);
-				}
-				onKeyDown?.(e);
-			}}
-		>
+		<div className={cx("rowitem", { "is-sel": selected }, className)} {...rest}>
 			{has(avatar) ? (
 				avatar
 			) : initials ? (
@@ -89,17 +82,33 @@ export function EcoRowItem(props: EcoRowItemProps) {
 			) : null}
 			<span className="rowitem__b">
 				<span className="rowitem__top">
-					<span className="rowitem__n">{name}</span>
-					{score && <span className={cx("score", `sc${scoreTone}`)}>{score}</span>}
+					<button
+						className="rowitem__n"
+						type="button"
+						aria-describedby={describedby}
+						aria-current={selected ? "true" : undefined}
+						onClick={(e) => onOpen?.(e)}
+					>
+						{name}
+					</button>
+					{score && (
+						<span id={scoreId} className={cx("score", `sc${scoreTone}`)}>
+							{score}
+						</span>
+					)}
 				</span>
-				{hint && <span className="rowitem__h">{hint}</span>}
+				{hint && (
+					<span id={hintId} className="rowitem__h">
+						{hint}
+					</span>
+				)}
 			</span>
 			<span className="rowitem__act" onClick={stop} onKeyDown={stop}>
 				{has(actions) ? (
 					actions
 				) : (
 					<>
-						{status && <DataBadge badge={status} dot={status.dot !== false} />}
+						{status && <DataBadge badge={status} dot={status.dot !== false} id={statusId} />}
 						{saveButton && (
 							<button
 								className={cx("iconbtn iconbtn--out", { "is-on": saved })}

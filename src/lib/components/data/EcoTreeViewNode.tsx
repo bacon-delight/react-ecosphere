@@ -20,7 +20,6 @@ interface EcoTreeViewNodeProps {
 export function EcoTreeViewNode({ node, depth, setsize, posinset, ancestors }: EcoTreeViewNodeProps) {
 	const ctx = useContext(TreeContext)!;
 	const uid = useEcoId("tree");
-	const labelId = `${uid}-l`;
 	const branchId = `${uid}-b`;
 
 	const sel = ctx.selectable;
@@ -57,15 +56,20 @@ export function EcoTreeViewNode({ node, depth, setsize, posinset, ancestors }: E
 				"aria-posinset": posinset,
 				"aria-expanded": expandable ? (open ? ("true" as const) : ("false" as const)) : undefined,
 				"aria-selected": selectableNode ? (ctx.isSelected(node.id) ? ("true" as const) : ("false" as const)) : undefined,
-				"aria-labelledby": labelId,
+				/* The item is the row, so its name is what the row shows (label, badges, meta, note)
+				   and never the branch under it: the branch is the row's sibling, and `aria-level`,
+				   `aria-setsize` and `aria-posinset` carry the hierarchy. No `aria-owns`, which
+				   would put the branch's text back inside the item. */
 				tabIndex: ctx.tabId === node.id ? 0 : -1,
 			}
 		: {};
 
 	return (
-		<li className="tree__node" {...itemAttrs} ref={(el) => ctx.register(node.id, el)}>
+		<li className="tree__node" role={sel ? "none" : undefined}>
 			<div
 				className={cx("tree__item", { "is-current": node.current })}
+				{...itemAttrs}
+				ref={(el) => ctx.register(node.id, el)}
 				onClick={() => {
 					if (sel) ctx.activate(node);
 				}}
@@ -89,7 +93,7 @@ export function EcoTreeViewNode({ node, depth, setsize, posinset, ancestors }: E
 				<div className="tree__body">
 					<div className="tree__name">
 						{node.current ? (
-							<span className="tree__label" id={labelId} aria-current="page">
+							<span className="tree__label" aria-current="page">
 								{node.label}
 							</span>
 						) : !sel && node.href ? (
@@ -97,7 +101,7 @@ export function EcoTreeViewNode({ node, depth, setsize, posinset, ancestors }: E
 								{node.label}
 							</a>
 						) : (
-							<span className="tree__label" id={labelId}>
+							<span className="tree__label">
 								{node.label}
 							</span>
 						)}

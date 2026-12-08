@@ -136,6 +136,11 @@ export function EcoSelectButton<V extends string | number>({
 
 	const body = (
 		<div ref={root} className="select">
+			{!label && ariaLabel && (
+				<span id={labelId} className="sr">
+					{ariaLabel}
+				</span>
+			)}
 			<button
 				ref={trigger}
 				className="selbtn"
@@ -144,8 +149,7 @@ export function EcoSelectButton<V extends string | number>({
 				aria-expanded={open ? "true" : "false"}
 				aria-controls={menuId}
 				id={!label && !ariaLabel ? triggerId : undefined}
-				aria-labelledby={label ? `${labelId} ${textId}` : undefined}
-				aria-label={label ? undefined : ariaLabel}
+				aria-labelledby={label || ariaLabel ? `${labelId} ${textId}` : undefined}
 				aria-describedby={error || hint ? describedId : undefined}
 				aria-invalid={error ? "true" : undefined}
 				data-placeholder={selected ? undefined : ""}

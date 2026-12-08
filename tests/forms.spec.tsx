@@ -634,7 +634,9 @@ describe("EcoSelectButton", () => {
 		const onOpenChange = vi.fn();
 		render(<EcoSelectButton aria-label="Block" options={blocks} onOpenChange={onOpenChange} />);
 		const trigger = $<HTMLButtonElement>("button.selbtn");
-		expect(trigger.getAttribute("aria-label")).toBe("Block");
+		// Named by the label text and what the trigger shows, so the name holds the visible text.
+		expect(trigger.hasAttribute("aria-label")).toBe(false);
+		expect(screen.getByRole("button", { name: "Block Choose an option" })).toBe(trigger);
 		expect(trigger.getAttribute("data-placeholder")).toBe("");
 		fireEvent.click(trigger);
 		expect(onOpenChange).toHaveBeenLastCalledWith(true);

@@ -1,10 +1,12 @@
 /**
  * Internal: outside-click and focus-return behaviour shared by the forms popovers (Select,
- * SelectButton, CycleSelect, DatePicker, TimePicker, PhoneField). A React port of vue-ecosphere's
- * `components/forms/usePopover.ts`. Not exported from the package.
+ * SelectButton, CycleSelect, DatePicker, TimePicker, PhoneField), which also keeps the open panel
+ * inside the viewport. A React port of vue-ecosphere's `components/forms/usePopover.ts`. Not
+ * exported from the package.
  */
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { useNextTick } from "./forms-hooks";
+import { useViewportFit } from "./overlay";
 
 const FOCUSABLE = "input,button,select,textarea,a[href],[tabindex]";
 
@@ -45,6 +47,7 @@ export function usePopover(
 		document.addEventListener("mousedown", onPointerDown, true);
 		return () => document.removeEventListener("mousedown", onPointerDown, true);
 	}, [open, root, close]);
+	useViewportFit(open, root);
 
 	return { close };
 }

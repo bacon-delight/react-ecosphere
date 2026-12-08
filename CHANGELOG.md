@@ -5,8 +5,56 @@ Patch releases are independent.
 
 ## Unreleased
 
+The accessibility fixes of vue-ecosphere's next release, in the same markup. They need that
+release: the stylesheet and the parity tests come from the pinned `vue-ecosphere` devDependency.
+
+### Added
+
+- `EcoTable` prop `scrollLabel` (default `"Table"`): the name of the table's scroll area when it has
+  no `caption`.
+
+### Fixed
+
+- **A list row and a row item are one real button (WCAG 4.1.2).** The row was a `role="button"`
+  wrapped around its own star, save and overflow buttons, which hides those from a screen reader
+  and nests one control in another. Now the title (`listrow__t`, `rowitem__n`) is a `<button>`
+  whose hit area covers the row: it takes Tab, Enter and Space, a click anywhere on the row still
+  calls `onOpen`, and the focus ring is drawn on the whole row. It is described by the rest of the
+  row (unread state, subtitle, status, time; or score, hint, status) and carries `aria-current`
+  when `selected`.
+- **Tree view: the row is the tree item.** `role="treeitem"` and its level, position, expanded and
+  selected state sit on `tree__item` instead of the `<li>`, and a branch's group is its sibling.
+  The item is named by what its row shows (label, badges, meta), so its name holds its visible
+  text (WCAG 2.5.3). Before, the item also held its whole branch but was named by its label alone.
+- **Names that contain what is shown (WCAG 2.5.3).** A searchable `EcoSelect` with nothing chosen
+  is named by its label and its placeholder, as it already was by its label and its value, and an
+  `EcoSelectButton` given only `aria-label` is named by that and the chosen option. A voice command
+  that reads out the visible text finds the control.
+- `EcoDatePicker` and `EcoTimePicker` inputs are `role="combobox"`, which their `aria-expanded`
+  and `aria-haspopup` need to be announced.
+- **Scroll areas can be scrolled from the keyboard (WCAG 2.1.1).** While an `EcoTable` or the
+  messages of an `EcoThread` overflow, the scroll area is a named tab stop, so the arrow keys move
+  it. It is not a tab stop when everything fits.
+- **An open menu, picker or notifications panel stays inside the viewport.** One that would leave
+  it is nudged back, and again when the window is resized, so it cannot make a phone page scroll
+  sideways (WCAG 1.4.10).
+- With the stylesheet of that release: text contrast in both themes, 24px targets for the number
+  field's steppers and a filter chip's clear button, closed menus that take no space, and
+  segmented controls, one-time codes, pagination, card heads, filter chips and horizontal steps
+  that fit a 320px screen.
+
 ### Changed
 
+- **`onOpen` of `EcoListRow` and `EcoRowItem` gets the title button's click**, a
+  `MouseEvent<HTMLButtonElement>` (was a mouse or keyboard event of the row's `div`). Enter and
+  Space reach it as the button's own click. `onClick` and `onKeyDown` passed to the row go to its
+  `div` as they are.
+- **Number field steppers sit side by side**, decrease then increase, with minus and plus icons in
+  place of the stacked chevrons. A stacked pair cannot give each half a 24px target inside a 40px
+  field. The field reserves 108px on the right with a unit and 66px without (was 86 and 42).
+- **Markup, for anyone who styles or tests against it.** `listrow` and `rowitem` no longer have
+  `role="button"` or `tabindex`; `listrow__t` and `rowitem__n` are `<button>` elements. In a
+  selectable tree, `role="treeitem"` and its ARIA state moved from `tree__node` to `tree__item`.
 - CI: the agent-reports labeller runs on `pull_request` instead of `pull_request_target`, which GitHub
   blocks on public repositories by default, so it no longer fails at startup. Pull requests from forks
   are skipped, since their token can't add labels.

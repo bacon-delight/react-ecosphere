@@ -1,4 +1,4 @@
-import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
+import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cx } from "../../internal/cx";
 import { has } from "../../internal/data-slot";
 import { useControllableState } from "../../internal/useControllableState";
@@ -43,8 +43,8 @@ export interface EcoListRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "t
 	starred?: boolean;
 	defaultStarred?: boolean;
 	onStarredChange?: (starred: boolean) => void;
-	/** The row was clicked, or Enter / Space pressed while it has focus. */
-	onOpen?: (event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => void;
+	/** The row was opened: a click anywhere on it, or Enter / Space on its title button. */
+	onOpen?: (event: MouseEvent<HTMLButtonElement>) => void;
 	/** The overflow button was clicked. Open a Menu from it. */
 	onMore?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
@@ -56,6 +56,10 @@ const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
  * block that truncates, a status badge, meta and an overflow button. Unread by default;
  * `read` settles it back. Order inside the body is fixed: title, unread dot, subtitle,
  * em-dash, preview — only the preview truncates.
+ *
+ * The title is the row's button: it takes Tab, Enter and Space, is described by the unread state,
+ * subtitle, status and time, and its hit area is stretched over the whole row in CSS. The row itself
+ * has no role and no handler, so its star and overflow buttons stay real buttons to a screen reader.
  */
 export function EcoListRow({
 	title,
@@ -79,8 +83,6 @@ export function EcoListRow({
 	onOpen,
 	onMore,
 	className,
-	onClick,
-	onKeyDown,
 	...rest
 }: EcoListRowProps) {
 	const [starred, setStarred] = useControllableState(starredProp, defaultStarred, onStarredChange);
@@ -91,24 +93,17 @@ export function EcoListRow({
 	const titleId = `${uid}-t`;
 	const starId = `${uid}-star`;
 	const moreId = `${uid}-more`;
+	const unreadId = `${uid}-u`;
+	const subId = `${uid}-s`;
+	const badgeId = `${uid}-b`;
+	const metaId = `${uid}-m`;
+	/** What the title button is described by: the rest of the row, less the preview. */
+	const describedby =
+		[!read && unreadId, has(subtitle) && subId, !has(badge) && status && statusLabel && badgeId, has(meta) && metaId]
+			.filter(Boolean)
+			.join(" ") || undefined;
 	return (
-		<div
-			className={cx("listrow", { "is-read": read, "is-sel": selected }, className)}
-			role="button"
-			tabIndex={0}
-			{...rest}
-			onClick={(e) => {
-				onOpen?.(e);
-				onClick?.(e);
-			}}
-			onKeyDown={(e) => {
-				if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-					e.preventDefault();
-					onOpen?.(e);
-				}
-				onKeyDown?.(e);
-			}}
-		>
+		<div className={cx("listrow", { "is-read": read, "is-sel": selected }, className)} {...rest}>
 			{starrable && (
 				<button
 					className={cx("iconbtn iconbtn--sm iconbtn--star listrow__lead", { "is-on": starred })}
@@ -134,16 +129,29 @@ export function EcoListRow({
 				</span>
 			) : null}
 			<span className="listrow__b">
-				<span className="listrow__t" id={nodeTitle ? titleId : undefined}>
+				<button
+					className="listrow__t"
+					type="button"
+					id={nodeTitle ? titleId : undefined}
+					aria-describedby={describedby}
+					aria-current={selected ? "true" : undefined}
+					onClick={(e) => onOpen?.(e)}
+				>
 					{title}
-				</span>
+				</button>
 				{!read && (
 					<>
 						<span className="listrow__dot" aria-hidden="true"></span>
-						<span className="sr">Unread</span>
+						<span id={unreadId} className="sr">
+							Unread
+						</span>
 					</>
 				)}
-				{has(subtitle) && <span className="listrow__s">{subtitle}</span>}
+				{has(subtitle) && (
+					<span id={subId} className="listrow__s">
+						{subtitle}
+					</span>
+				)}
 				{has(preview) && (
 					<>
 						<span className="listrow__dash" aria-hidden="true">
@@ -156,12 +164,16 @@ export function EcoListRow({
 			{has(badge) ? (
 				badge
 			) : status && statusLabel ? (
-				<span className={cx("badge", `badge--${status}`)}>
+				<span id={badgeId} className={cx("badge", `badge--${status}`)}>
 					{statusDot && <span className="badge__dot" aria-hidden="true"></span>}
 					{statusLabel}
 				</span>
 			) : null}
-			{has(meta) && <span className="listrow__meta">{meta}</span>}
+			{has(meta) && (
+				<span id={metaId} className="listrow__meta">
+					{meta}
+				</span>
+			)}
 			{moreButton && (
 				<button
 					className="iconbtn iconbtn--sm listrow__more"

@@ -3,7 +3,7 @@
  * A React port of vue-ecosphere's `components/feedback/overlay.ts`: same timings, same focus and
  * Escape rules. Not exported from the package.
  */
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 /** Matches the stylesheet's `--dur-state` (340ms): how long a closing overlay stays mounted. */
 export const STATE_MS = 340;
@@ -169,6 +169,44 @@ export function useModalOverlay(
 	);
 
 	return { rendered, shown };
+}
+
+/**
+ * Keep a panel inside the viewport: if it would stick out of either side, nudge it back by that
+ * much, so an open menu never makes a narrow page scroll sideways. Sets the `translate` property,
+ * which leaves the panel's own open transition (a `transform`) alone.
+ */
+export function fitToViewport(panel: HTMLElement | null | undefined, margin = 8): void {
+	if (!panel || typeof document === "undefined") return;
+	panel.style.removeProperty("translate");
+	const r = panel.getBoundingClientRect();
+	const vw = document.documentElement.clientWidth;
+	if (!r.width || !vw) return;
+	let dx = 0;
+	if (r.right > vw - margin) dx = vw - margin - r.right;
+	if (r.left + dx < margin) dx = margin - r.left;
+	if (Math.round(dx)) panel.style.setProperty("translate", `${Math.round(dx)}px 0`);
+}
+
+/** The open panels a popover root can hold. */
+const OPEN_PANELS = ".menu.is-open,.menu[data-open],.notif.is-open";
+
+/** Before paint in the browser, as Vue's `nextTick` is; a plain effect on the server. */
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * Fit the open panel inside `root` to the viewport each time `open` changes to something truthy,
+ * and again while the window resizes. `open` may be a flag or the key of the panel that is open.
+ * It also runs for a panel that is open when it mounts.
+ */
+export function useViewportFit(open: unknown, root: RefObject<HTMLElement | null>): void {
+	useIsoLayoutEffect(() => {
+		if (!open || typeof window === "undefined") return;
+		const fit = () => root.current?.querySelectorAll<HTMLElement>(OPEN_PANELS).forEach((panel) => fitToViewport(panel));
+		fit();
+		window.addEventListener("resize", fit);
+		return () => window.removeEventListener("resize", fit);
+	}, [open, root]);
 }
 
 /** Close a popover when a pointer goes down outside `root`. Active only while `open` is true. */
