@@ -11,6 +11,16 @@ Patch releases are independent.
   blocks on public repositories by default, so it no longer fails at startup. Pull requests from forks
   are skipped, since their token can't add labels.
 
+## 1.5.1 — 2026-12-18
+
+The stylesheet of [vue-ecosphere 1.5.1](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.5.1).
+
+### Fixed
+
+- **An account menu fits the no-topbar shell.** With `topbarStyle="none"`, `user` sits in the
+  sidebar foot, which used to clip anything wider than its box, so a menu there was cut off. It no
+  longer clips, and a menu in the sidebar foot opens upward instead of off the bottom of the screen.
+
 ## 1.5.0 — 2026-12-04
 
 The app shell of [vue-ecosphere 1.5.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.5.0).
