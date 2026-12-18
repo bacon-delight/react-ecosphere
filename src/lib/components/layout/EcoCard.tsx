@@ -1,5 +1,6 @@
-import type { CSSProperties, ElementType, HTMLAttributes, ReactNode } from "react";
+import { useRef, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/cx";
+import { useFillHeight } from "../../hooks/useFillHeight";
 
 export interface EcoCardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
 	/** Small caps label at the top of the head (text or a node). */
@@ -12,6 +13,11 @@ export interface EcoCardProps extends Omit<HTMLAttributes<HTMLElement>, "title">
 	tag?: ElementType;
 	/** Drop the body padding (tables, timetables and charts that run to the edge). */
 	flush?: boolean;
+	/**
+	 * Grow to the bottom of the window when the page is short, for a screen that only shows this
+	 * card (a log, a list); longer content grows past it as usual.
+	 */
+	fill?: boolean;
 	/** Inline style on `card__body`, as the artifact uses for a chart under a stat head (`paddingTop: 6`). */
 	bodyStyle?: CSSProperties;
 	/** More content under the eyebrow on the left of the head (a stat value). */
@@ -35,6 +41,7 @@ export function EcoCard({
 	as: As = "h2",
 	tag: Tag = "div",
 	flush,
+	fill = false,
 	bodyStyle,
 	head,
 	actions,
@@ -43,9 +50,16 @@ export function EcoCard({
 	children,
 	...rest
 }: EcoCardProps) {
+	const root = useRef<HTMLElement>(null);
+	useFillHeight(root, fill ? "min" : false);
 	const titleEl = title ? <As className="card-title">{title}</As> : null;
 	return (
-		<Tag className={cx("card", className)} {...rest}>
+		<Tag
+			// A component `tag` gets the ref only with `fill` (React 18 warns about refs on function components).
+			ref={fill || typeof Tag === "string" ? root : undefined}
+			className={cx("card", { "card--fill": fill }, className)}
+			{...rest}
+		>
 			{(eyebrow || title || head != null || actions != null) && (
 				<div className="card__head">
 					{eyebrow || head != null ? (

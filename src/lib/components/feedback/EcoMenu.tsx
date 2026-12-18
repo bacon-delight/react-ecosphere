@@ -9,7 +9,7 @@ import {
 	type ReactNode,
 } from "react";
 import { cx } from "../../internal/cx";
-import { focusables, moveFocus, useOutsideClick } from "../../internal/overlay";
+import { focusables, moveFocus, useOutsideClick, useViewportFit } from "../../internal/overlay";
 import { useControllableState } from "../../internal/useControllableState";
 import { hasNode, isText } from "../../internal/feedback-node";
 import { useEcoId } from "../../hooks/useEcoId";
@@ -208,6 +208,7 @@ export const EcoMenu = forwardRef<EcoMenuHandle, EcoMenuProps>(function EcoMenu(
 	};
 
 	useOutsideClick(open, root, () => close(false));
+	useViewportFit(open, root);
 	useImperativeHandle(ref, () => ({ show, close, toggle }));
 
 	const attrs: EcoMenuTriggerAttrs = {

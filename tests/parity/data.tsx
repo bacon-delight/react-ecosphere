@@ -103,6 +103,11 @@ export default [
 		component: "EcoListRow",
 		props: { title: "Backup", subtitle: "Weekly snapshot", read: true, starred: true, selected: true, status: "neutral", statusLabel: "Archived", statusDot: false, moreExpanded: true },
 	},
+	{
+		name: "selected, described by unread, subtitle, status and meta",
+		component: "EcoListRow",
+		props: { title: "Deploy request", subtitle: "Release 4.12", preview: "Two checks are still running.", status: "warning", statusLabel: "Pending", meta: "2:20 PM", selected: true },
+	},
 	{ name: "bare: no star, no overflow, no title", component: "EcoListRow", props: { starrable: false, moreButton: false, preview: "Only a preview" } },
 	{
 		name: "slots: avatar, title, badge, meta",
@@ -373,6 +378,8 @@ export default [
 
 	/* Table */
 	{ name: "basic with caption", component: "EcoTable", props: { columns, rows, caption: "Open requests" } },
+	{ name: "fill, scroll label", component: "EcoTable", props: { columns, rows, fill: true, scrollLabel: "Open requests" } },
+	{ name: "client: fill", component: "EcoTable", mode: "client", props: { columns, rows, fill: true } },
 	{
 		name: "compact, sticky, nowrap, fixed, widths, sr label",
 		component: "EcoTable",
@@ -498,6 +505,8 @@ export default [
 			tools: <button type="button">Hidden while selecting</button>,
 		},
 	},
+	{ name: "fill", component: "EcoDataTable", props: { title: "Quotes", fill: true, columns, rows } },
+	{ name: "client: fill takes its height", component: "EcoDataTable", mode: "client", props: { title: "Quotes", fill: true, columns, rows } },
 	{ name: "count without title or tools", component: "EcoDataTable", props: { count: 3, columns, rows, sticky: false, nowrap: false, rowHeader: false, compact: true } },
 	{ name: "loading", component: "EcoDataTable", props: { title: "Open requests", columns, rows: [], loading: true } },
 	{ name: "error with Retry", component: "EcoDataTable", props: { title: "Open requests", columns, rows, error: "The server took too long." } },

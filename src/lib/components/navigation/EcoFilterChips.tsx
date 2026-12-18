@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type HTMLAttributes, type KeyboardEvent } from "react";
 import { cx } from "../../internal/cx";
 import { useControllableState } from "../../internal/useControllableState";
-import { focusables, moveFocus, useOutsideClick } from "../../internal/overlay";
+import { focusables, moveFocus, useOutsideClick, useViewportFit } from "../../internal/overlay";
 import { useEcoId } from "../../hooks/useEcoId";
 import type { EcoFilter, EcoFilterRange, EcoFilterValue, EcoFilterValues } from "./types";
 
@@ -162,6 +162,8 @@ export function EcoFilterChips({
 	}, [openKey, uid]);
 
 	useOutsideClick(openKey !== null, root, () => close(false));
+	/* Keyed on the open chip, so moving from one chip's menu to the next fits the new one. */
+	useViewportFit(openKey, root);
 
 	/* Options */
 	const visibleOptions = (f: EcoFilter) => {

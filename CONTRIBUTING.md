@@ -26,8 +26,8 @@ src/lib/
   components/<group>/Eco<Name>.tsx   one component per file, same group and name as in vue-ecosphere
   components/<group>/index.ts        the group's exports (components, hooks, types)
   components/<group>/types.ts        the group's exported types, same names as vue-ecosphere's
-  hooks/                             useEcoId
-  internal/                          cx, useControllableState, Portal, useIsClient, inert, overlay
+  hooks/                             useEcoId, useFillHeight
+  internal/                          cx, useControllableState, Portal, useIsClient, inert, overlay, useScrollable
   types.ts                           IconName, StatusTone, ToastTone, EcoOption
 tests/
   <group>.spec.tsx                   behaviour tests (Testing Library), ported from vue-ecosphere's tests

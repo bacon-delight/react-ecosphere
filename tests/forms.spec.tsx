@@ -634,7 +634,9 @@ describe("EcoSelectButton", () => {
 		const onOpenChange = vi.fn();
 		render(<EcoSelectButton aria-label="Block" options={blocks} onOpenChange={onOpenChange} />);
 		const trigger = $<HTMLButtonElement>("button.selbtn");
-		expect(trigger.getAttribute("aria-label")).toBe("Block");
+		// Named by the aria-label and what the trigger shows (WCAG 2.5.3), through aria-labelledby.
+		expect(trigger.getAttribute("aria-label")).toBeNull();
+		expect(screen.getByRole("button", { name: `Block ${trigger.textContent}` })).toBe(trigger);
 		expect(trigger.getAttribute("data-placeholder")).toBe("");
 		fireEvent.click(trigger);
 		expect(onOpenChange).toHaveBeenLastCalledWith(true);

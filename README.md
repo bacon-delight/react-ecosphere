@@ -90,6 +90,7 @@ The docs show each component's API in the framework you pick. The translation is
 | `#cell-name="{ row }"` | `renderCell={{ name: ({ row }) => <…/> }}` |
 | `class` / `style` / attributes | `className` / `style` / attributes, on the same element |
 | `useToast()`, `useConfirm()` | the same hooks, with the same options |
+| `useFillHeight(el, () => mode)` | `useFillHeight(ref, mode)`: a ref (or the element) and the mode itself |
 
 Components around a native control (buttons, links, inputs) forward their `ref` to it.
 

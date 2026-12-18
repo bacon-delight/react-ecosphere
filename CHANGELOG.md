@@ -3,10 +3,63 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
-## Unreleased
+## 1.6.0 — 2026-12-18
+
+The components and stylesheet of [vue-ecosphere 1.6.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.6.0):
+accessibility, touch and phone-layout fixes, menus that float over the tables and dialogs that hold
+them, and tables that fill the page.
+
+### Added
+
+- **Tables that fill the page.** `EcoDataTable`, `EcoTable` and `EcoCard` take `fill`, for a screen
+  that only shows that table or card. `EcoDataTable` takes the page down to the bottom of the window
+  (never under 320px): its rows scroll inside the frame, the footer stays in view, and an empty
+  state sits in the middle. `EcoTable` and `EcoCard` grow to the bottom when the page is short and
+  grow past it with longer content.
+- `useFillHeight(ref, mode)`, the hook behind `fill`, is exported with its `EcoFillMode` type
+  (`"min" | "height" | false`). Pass a ref or the element; it returns `{ fit }`.
+- `EcoTable` prop `scrollLabel` (default `"Table"`): the name of the table's scroll area when it has
+  no `caption`.
+- Tokens `text-danger` and `text-accent-hover`, beside the existing `text-accent` (stylesheet).
+
+### Fixed
+
+- **Menus are no longer cut off by the table or dialog that holds them.** An open select, menu,
+  date or time picker is fixed in place over the page at its trigger: under it, or over it when
+  there is more room above, with its list shortened when it fits neither way. It follows its
+  trigger when anything scrolls. Its markup does not move, so focus, outside clicks and a dialog's
+  focus trap work as before. Keeping the highlighted option in view scrolls only the list.
+- Escape in an open select or menu inside a dialog closes the select, not the dialog.
+- An open menu, picker or notifications panel that would leave the viewport is nudged back inside
+  it, and again when the window is resized, so a phone never scrolls sideways (WCAG 1.4.10).
+- **A list row and a row item are one real button (WCAG 4.1.2).** The title (`listrow__t`,
+  `rowitem__n`) is a `<button>` whose hit area covers the row; it is described by the rest of the
+  row and carries `aria-current` when `selected`. The row no longer nests its star, save and
+  overflow buttons inside a `role="button"`.
+- **Tree view: the row is the tree item.** `role="treeitem"` and its state sit on `tree__item`, named
+  by what the row shows; the branch is its sibling (WCAG 2.5.3).
+- **Names that contain what is shown (WCAG 2.5.3).** A searchable `EcoSelect` with nothing chosen is
+  named by its label and placeholder, and an `EcoSelectButton` given only `aria-label` by that and
+  the chosen option.
+- `EcoDatePicker` and `EcoTimePicker` inputs are `role="combobox"`.
+- **Scroll areas can be scrolled from the keyboard (WCAG 2.1.1).** While an `EcoTable` or the
+  messages of an `EcoThread` overflow, the scroll area is a named tab stop.
+- From the stylesheet: contrast of muted text and of accent and danger text in the dark theme
+  (WCAG 1.4.3), target sizes (WCAG 2.5.8), touch hit areas and pagination on phones and tablets,
+  select menus that fit their options (up to 360px), and phone layouts down to 320px. See
+  [vue-ecosphere's changelog](https://github.com/bacon-delight/vue-ecosphere/blob/main/CHANGELOG.md#160--2026-12-18).
 
 ### Changed
 
+- **Number field steppers sit side by side**, decrease then increase, with minus and plus icons.
+- **Markup, for anyone who styles or tests against it.** `listrow` and `rowitem` no longer have
+  `role="button"`, `tabindex` or handlers of their own; `listrow__t` and `rowitem__n` are `<button>`
+  elements. In a selectable tree, `role="treeitem"` and its ARIA state moved from `tree__node` to
+  `tree__item`, and the `<li>` is `role="none"`. A `className`, `onClick` or other attribute you
+  pass to `EcoListRow` or `EcoRowItem` still lands on the row.
+- **Types.** `EcoListRow` and `EcoRowItem` `onOpen` receives the title button's click,
+  `MouseEvent<HTMLButtonElement>` (was the row's mouse or keyboard event); a native button turns
+  Enter and Space into that click.
 - CI: the agent-reports labeller runs on `pull_request` instead of `pull_request_target`, which GitHub
   blocks on public repositories by default, so it no longer fails at startup. Pull requests from forks
   are skipped, since their token can't add labels.
