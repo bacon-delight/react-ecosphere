@@ -18,7 +18,7 @@ architecture. Blue on cool slate, quiet surfaces, and figures that never shift.
 
 ## One design system, two frameworks
 
-Ecosphere ships as two packages with the same 97 components, the same props, the same markup and
+Ecosphere ships as two packages with the same 98 components, the same props, the same markup and
 the same stylesheet:
 
 | | Package | Repository |

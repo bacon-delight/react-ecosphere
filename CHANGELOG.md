@@ -3,6 +3,29 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## Unreleased
+
+The components and stylesheet of [vue-ecosphere 1.7.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.7.0):
+a heatmap.
+
+### Added
+
+- **`EcoHeatmap`**: one amount across two categories, such as requests by weekday and hour. Props
+  `rows` and `columns` (the header labels), `values` (`rows.length` × `columns.length` numbers),
+  `label` (the grid's accessible name, default `"Heatmap"`) and `format` (the figure in the tooltip
+  and in each cell's name). A CSS grid of cells with the row and column headers shown, shaded on the
+  chart ramp in five steps: zero takes the empty step (`--p0`), and the values above zero are split
+  by quartile into steps 1–4 (`--p2`…`--p5`). The grid is `role="grid"` and one tab stop (arrow keys,
+  Home and End, Ctrl+Home and Ctrl+End); each cell is a `gridcell` named "<row> <column>: <value>",
+  and the cell under the pointer or focus opens a chart tooltip. A row of values that does not match
+  `columns` (or a missing row) warns in the console and never throws: its missing cells render blank,
+  never as zero. `className`, `style` and other attributes land on the root (`heatmap`).
+- From the stylesheet: the `heatmap` classes, and a grid that scrolls sideways inside its own box
+  once its cells reach 18px, never the page.
+- Tests: the heatmap behaviour tests ported from vue-ecosphere's charts spec, and parity cases for
+  a full week by hour, every step, an all-zero grid, ragged and missing rows, no rows and a mounted
+  grid.
+
 ## 1.6.0 — 2026-12-18
 
 The components and stylesheet of [vue-ecosphere 1.6.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.6.0):

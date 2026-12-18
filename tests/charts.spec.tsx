@@ -8,6 +8,7 @@ import {
 	EcoChartTooltip,
 	EcoDivergingBarChart,
 	EcoDonutChart,
+	EcoHeatmap,
 	EcoLineChart,
 	EcoPieChart,
 	EcoRadarChart,
@@ -17,6 +18,8 @@ import {
 	barWidth,
 	bands,
 	columnPath,
+	heatCuts,
+	heatStep,
 	labelledIndices,
 	niceSpan,
 	niceStep,
@@ -591,6 +594,143 @@ describe("EcoBarList", () => {
 	it("empty", () => {
 		const { container: w } = render(<EcoBarList items={[]} emptyText="No sales recorded." />);
 		expect(get(w, ".barlist__empty").textContent).toBe("No sales recorded.");
+	});
+});
+
+describe("EcoHeatmap", () => {
+	const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+	const hours = Array.from({ length: 24 }, (_, h) => String(h));
+	const grid = (fill: (r: number, c: number) => number) => days.map((_, r) => hours.map((_, c) => fill(r, c)));
+	/** The step a cell is drawn in, from its `heatmap__cell--<step>` class. */
+	const stepOf = (el: Element) => {
+		const m = el.className.match(/\bheatmap__cell--(\d)\b/);
+		return m ? Number(m[1]) : null;
+	};
+
+	it("renders_rows_by_columns: 7 rows × 24 columns render 168 cells", () => {
+		const { container: w } = render(
+			<EcoHeatmap rows={days} columns={hours} values={grid((r, c) => r + c)} label="Requests by hour" />,
+		);
+		expect(attr(w, "[role='grid']", "aria-label")).toBe("Requests by hour");
+		expect(all(w, "[role='row']")).toHaveLength(8);
+		expect(all(w, "[role='gridcell'].heatmap__cell")).toHaveLength(168);
+		expect(texts(w, "[role='rowheader']")).toEqual(days);
+		expect(texts(w, "[role='columnheader']")).toEqual(hours);
+	});
+
+	it("zero_cells_use_empty_step: an all-zero grid gives every cell step 0", () => {
+		const { container: w } = render(<EcoHeatmap rows={days} columns={hours} values={grid(() => 0)} />);
+		const steps = all(w, ".heatmap__cell").map(stepOf);
+		expect(steps).toHaveLength(168);
+		expect(new Set(steps)).toEqual(new Set([0]));
+	});
+
+	it("steps_scale_with_values: [[0, 1, 10, 100]] gives four distinct, non-decreasing steps", () => {
+		const { container: w } = render(<EcoHeatmap rows={["Mon"]} columns={["0", "1", "2", "3"]} values={[[0, 1, 10, 100]]} />);
+		const steps = all(w, ".heatmap__cell").map(stepOf);
+		expect(steps.every((s) => s !== null && s >= 0 && s <= 4)).toBe(true);
+		expect(new Set(steps).size).toBe(4);
+		expect(steps).toEqual([...(steps as number[])].sort((a, b) => a - b));
+		expect(steps[0]).toBe(0);
+	});
+
+	it('aria_labels: the cell at Fri, 14 reads "Fri 14: 3 requests"', () => {
+		const { container: w } = render(
+			<EcoHeatmap
+				rows={days}
+				columns={hours}
+				values={grid((r, c) => (r === 4 && c === 14 ? 3 : 0))}
+				format={(v) => v + " requests"}
+			/>,
+		);
+		const cells = all(all(w, ".heatmap__row")[5], "[role='gridcell']");
+		expect(cells[14].getAttribute("aria-label")).toBe("Fri 14: 3 requests");
+		expect(all(w, "[aria-label='Fri 14: 3 requests']")).toHaveLength(1);
+	});
+
+	it("ragged_values_warn_not_throw: a short row warns and renders blank cells", () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			const values = grid(() => 1);
+			values[2] = values[2].slice(0, 20);
+			const { container: w } = render(<EcoHeatmap rows={days} columns={hours} values={values} />);
+			expect(all(w, ".heatmap__cell")).toHaveLength(168);
+			expect(warn).toHaveBeenCalled();
+			expect(String(warn.mock.calls[0][0])).toContain("EcoHeatmap");
+			const wed = all(all(w, ".heatmap__row")[3], ".heatmap__cell");
+			expect(wed.slice(20).map(stepOf)).toEqual([null, null, null, null]);
+			expect(wed.slice(20).every((c) => c.classList.contains("heatmap__cell--blank"))).toBe(true);
+			expect(wed[19].classList.contains("heatmap__cell--blank")).toBe(false);
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it("steps are quartiles of the values above zero; the largest is always step 4", () => {
+		expect(heatCuts([0, 1, 10, 100])).toEqual([5.5, 10, 55]);
+		expect(heatCuts([0, 0])).toEqual([]);
+		const cuts = heatCuts([0, 1, 10, 100]);
+		expect([0, 1, 10, 100].map((v) => heatStep(v, cuts))).toEqual([0, 1, 3, 4]);
+		expect(heatStep(-3, cuts)).toBe(0);
+		expect(heatStep(7, heatCuts([7]))).toBe(4);
+		const manyCuts = heatCuts(Array.from({ length: 100 }, (_, i) => i + 1));
+		expect([1, 25, 26, 50, 51, 75, 76, 100].map((v) => heatStep(v, manyCuts))).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
+	});
+
+	it("names the grid's column count, a blank cell 'no data', and warns once per shape", () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			const { container: w, rerender } = render(
+				<EcoHeatmap rows={["Mon", "Tue"]} columns={["9", "10", "11"]} values={[[1, 2, 3], [4]]} />,
+			);
+			expect(attr(w, "[role='grid']", "style")).toContain("--heatmap-cols: 3");
+			expect(all(w, ".heatmap__cell--blank").map((c) => c.getAttribute("aria-label"))).toEqual([
+				"Tue 10: no data",
+				"Tue 11: no data",
+			]);
+			expect(warn).toHaveBeenCalledTimes(1);
+			rerender(
+				<EcoHeatmap rows={["Mon", "Tue"]} columns={["9", "10", "11"]} values={[[1, 2, 3], [4]]} format={(v) => `${v} requests`} />,
+			);
+			expect(warn).toHaveBeenCalledTimes(1);
+			rerender(<EcoHeatmap rows={["Mon", "Tue"]} columns={["9", "10", "11"]} values={[[1, 2, 3], [4, 5, 6]]} />);
+			expect(warn).toHaveBeenCalledTimes(1);
+			expect(all(w, ".heatmap__cell--blank")).toHaveLength(0);
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it("is one tab stop: the arrow keys, Home and End move focus, and focus opens the tooltip", () => {
+		const { container: w } = render(
+			<EcoHeatmap rows={["Mon", "Tue"]} columns={["9", "10", "11"]} values={[[0, 2, 3], [4, 5, 6]]} format={(v) => `${v} requests`} />,
+		);
+		const cells = () => all(w, ".heatmap__cell") as HTMLElement[];
+		const tabs = () => cells().map((c) => c.getAttribute("tabindex"));
+		expect(tabs()).toEqual(["0", "-1", "-1", "-1", "-1", "-1"]);
+		expect(get(w, ".ctip").hasAttribute("hidden")).toBe(true);
+		act(() => cells()[0].focus());
+		expect(get(w, ".ctip").hasAttribute("hidden")).toBe(false);
+		expect(get(w, ".ctip__t").textContent).toBe("Mon 9");
+		expect(get(w, ".ctip__total").textContent).toBe("0 requests");
+		fireEvent.keyDown(cells()[0], { key: "ArrowRight" });
+		expect(document.activeElement).toBe(cells()[1]);
+		expect(tabs()).toEqual(["-1", "0", "-1", "-1", "-1", "-1"]);
+		expect(get(w, ".ctip__t").textContent).toBe("Mon 10");
+		fireEvent.keyDown(cells()[1], { key: "ArrowDown" });
+		expect(document.activeElement).toBe(cells()[4]);
+		fireEvent.keyDown(cells()[4], { key: "End" });
+		expect(document.activeElement).toBe(cells()[5]);
+		fireEvent.keyDown(cells()[5], { key: "Home", ctrlKey: true });
+		expect(document.activeElement).toBe(cells()[0]);
+		fireEvent.keyDown(cells()[0], { key: "ArrowUp" });
+		expect(document.activeElement).toBe(cells()[0]);
+		act(() => cells()[0].blur());
+		expect(get(w, ".ctip").hasAttribute("hidden")).toBe(true);
+		fireEvent.pointerEnter(cells()[2]);
+		expect(get(w, ".ctip__t").textContent).toBe("Mon 11");
+		fireEvent.pointerLeave(cells()[2]);
+		expect(get(w, ".ctip").hasAttribute("hidden")).toBe(true);
 	});
 });
 
