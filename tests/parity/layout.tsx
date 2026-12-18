@@ -109,6 +109,8 @@ export default [
 	{ name: "h2 in a div", component: "EcoSection", props: { title: "Notes", as: "h2", tag: "div" } },
 
 	{ name: "body only", component: "EcoCard", children: "Body" },
+	{ name: "fill", component: "EcoCard", props: { title: "Logs", fill: true }, children: "Body" },
+	{ name: "client: fill", component: "EcoCard", mode: "client", props: { title: "Logs", fill: true }, children: "Body" },
 	{ name: "title", component: "EcoCard", props: { title: "Upcoming" }, children: "Body" },
 	{ name: "title h3 with actions, section", component: "EcoCard", props: { title: "Upcoming", as: "h3", tag: "section" }, vueSlots: { actions: () => h("button", { class: "link", type: "button" }, "Calendar") }, react: { actions: <button className="link" type="button">Calendar</button> } },
 	{ name: "eyebrow and title", component: "EcoCard", props: { eyebrow: "Requests closed", title: "18" }, children: "x" },

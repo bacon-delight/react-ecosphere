@@ -1,0 +1,116 @@
+// @vitest-environment node
+/**
+ * The stylesheet react-ecosphere ships is vue-ecosphere's, copied from the pinned devDependency at
+ * build. These cases check that the pinned sheet has the rules this package's markup relies on.
+ * Ported from vue-ecosphere's tests/layout-css.spec.ts and tests/a11y-markup.spec.ts (1.6.0).
+ */
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const require = createRequire(import.meta.url);
+const css = readFileSync(join(dirname(require.resolve("vue-ecosphere/package.json")), "dist/ecosphere.css"), "utf8");
+const rule = (selector: string) =>
+	css.match(new RegExp("(?:^|\\})\\s*" + selector.replace(/[.:-]/g, "\\$&") + "\\{([^}]*)\\}", "m"))?.[1]?.replace(/\s+/g, " ") ?? "";
+
+describe("select menu width", () => {
+	it("grows to fit its options, never narrower than the field, never past 360px or the screen", () => {
+		// A field-wide menu cut long labels short (a currency code squeezed by its name).
+		const select = rule(".menu--select");
+		expect(select).toContain("width:max-content");
+		expect(select).toContain("min-width:max(100%,180px)");
+		expect(select).toContain("max-width:min(360px,calc(100vw - 20px))");
+	});
+});
+
+describe("rows: the title button covers the row", () => {
+	it("stretches the button over the row, keeps the other controls above it, and rings the row", () => {
+		expect(rule("button.rowitem__n::after")).toContain("position:absolute;inset:0");
+		expect(css).toContain("button.listrow__t::after,\nbutton.rowitem__n::after{");
+		expect(css).toContain(".listrow :is(a,button,input,select,label):not(.listrow__t)");
+		expect(css).toContain(".listrow:has(.listrow__t:focus-visible)");
+		expect(css).toContain(".rowitem:has(.rowitem__n:focus-visible)");
+	});
+});
+
+describe("fill", () => {
+	it("lets a filling DataTable's rows scroll inside its frame", () => {
+		// `useFillHeight` sets the frame's height; the scroll area takes what the head and footer leave.
+		// (EcoTable's `tablewrap--fill` is a hook with no rule: the table grows through its min-height.)
+		expect(rule(".dtable--fill>.dtable__scroll")).toContain("flex:1 1 auto;min-height:0;max-height:none");
+		expect(css).toContain(".card--fill>.card__body");
+	});
+});
+
+/** Every style rule of the sheet, with the at-rule it sits in ("" at the top level). */
+function styleRules(sheet: string) {
+	const out: { at: string; selectors: string[]; decls: string }[] = [];
+	const src = sheet.replace(/\/\*[\s\S]*?\*\//g, "");
+	const at: string[] = [];
+	let head = "";
+	for (let i = 0; i < src.length; i++) {
+		const ch = src[i];
+		if (ch === "{") {
+			const h = head.trim();
+			head = "";
+			if (h.startsWith("@")) at.push(h);
+			else {
+				const end = src.indexOf("}", i);
+				out.push({ at: at.join(" "), selectors: h.split(",").map((x) => x.trim()), decls: src.slice(i + 1, end).replace(/\s+/g, " ") });
+				i = end;
+			}
+		} else if (ch === "}") {
+			at.pop();
+			head = "";
+		} else if (ch === ";") head = "";
+		else head += ch;
+	}
+	return out;
+}
+
+describe("touch hit areas (below 1024px)", () => {
+	it("places each control's 44px hit area against the control itself", () => {
+		// The area is an absolutely positioned ::before as wide as its containing block. On a control
+		// that is not a positioning container it lands on an ancestor instead and covers the control's
+		// neighbours: every page button of a pager then activates the last one.
+		const all = styleRules(css);
+		const areas = all.filter((r) => r.selectors.every((x) => x.endsWith("::before")) && /position:absolute/.test(r.decls) && /height:44px/.test(r.decls));
+		expect(areas.length).toBeGreaterThan(0);
+		const loose: string[] = [];
+		for (const area of areas) {
+			for (const selector of area.selectors) {
+				const control = selector.replace(/::before$/, "");
+				const anchored = all.some(
+					(r) => (r.at === "" || r.at === area.at) && r.selectors.includes(control) && /(?:^|;)\s*position:(?:relative|absolute|fixed|sticky)/.test(r.decls),
+				);
+				if (!anchored) loose.push(control);
+			}
+		}
+		expect(loose).toEqual([]);
+	});
+});
+
+describe("target sizes (WCAG 2.5.8)", () => {
+	const px = (decls: string, prop: string) => Number(decls.match(new RegExp(`(?:^|;)\\s*${prop}:(\\d+)px`))?.[1] ?? 0);
+
+	it("gives the number field steppers and the chip clear button 24px or more each way", () => {
+		for (const selector of [".stepper__b", ".chip__x"]) {
+			const decls = rule(selector);
+			expect(px(decls, "width"), `${selector} width`).toBeGreaterThanOrEqual(24);
+			expect(px(decls, "height"), `${selector} height`).toBeGreaterThanOrEqual(24);
+		}
+	});
+
+	it("gives a bare checkbox a hit area of 24px each way", () => {
+		// A checkbox in a table's select column has no label to widen its target. The 16px box keeps
+		// its size and carries an invisible ::before that reaches 24px; the tick is its ::after.
+		const box = rule(".cbox");
+		const area = rule(".cbox::before");
+		const border = Number(box.match(/(?:^|;)\s*border:(\d+)px/)?.[1] ?? 0);
+		const reach = Number(area.match(/(?:^|;)\s*inset:-(\d+)px/)?.[1] ?? 0);
+		expect(area).toMatch(/position:absolute/);
+		expect(px(box, "width") - 2 * border + 2 * reach, "width").toBeGreaterThanOrEqual(24);
+		expect(px(box, "height") - 2 * border + 2 * reach, "height").toBeGreaterThanOrEqual(24);
+	});
+});

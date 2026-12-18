@@ -12,7 +12,7 @@ export interface EcoNumberFieldProps
 	min?: number;
 	max?: number;
 	step?: number;
-	/** Show the up/down `stepper__b` buttons. */
+	/** Show the decrease and increase `stepper__b` buttons, side by side. */
 	stepper?: boolean;
 	/** Unit inside the box (`input__unit`), e.g. "sec". */
 	unit?: string;
@@ -144,7 +144,7 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 	const atMax = max != null && model != null && model >= max;
 	const atMin = min != null && model != null && model <= min;
 	const wrapped = stepper || !!unit;
-	const pad: CSSProperties | undefined = unit ? { paddingRight: stepper ? "86px" : "56px" } : undefined;
+	const pad: CSSProperties | undefined = unit ? { paddingRight: stepper ? "108px" : "56px" } : undefined;
 
 	const input = (
 		<input
@@ -183,16 +183,6 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 					{stepper && (
 						<>
 							<button
-								className="stepper__b stepper__b--up"
-								type="button"
-								aria-label={increaseLabel}
-								aria-controls={inputId}
-								disabled={disabled || atMax}
-								onClick={() => nudge(1)}
-							>
-								<i className="ri-arrow-up-s-line" aria-hidden="true"></i>
-							</button>
-							<button
 								className="stepper__b stepper__b--dn"
 								type="button"
 								aria-label={decreaseLabel}
@@ -200,7 +190,17 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 								disabled={disabled || atMin}
 								onClick={() => nudge(-1)}
 							>
-								<i className="ri-arrow-down-s-line" aria-hidden="true"></i>
+								<i className="ri-subtract-line" aria-hidden="true"></i>
+							</button>
+							<button
+								className="stepper__b stepper__b--up"
+								type="button"
+								aria-label={increaseLabel}
+								aria-controls={inputId}
+								disabled={disabled || atMax}
+								onClick={() => nudge(1)}
+							>
+								<i className="ri-add-line" aria-hidden="true"></i>
 							</button>
 						</>
 					)}

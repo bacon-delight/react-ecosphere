@@ -1,5 +1,6 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { useRef, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "../../internal/cx";
+import { useFillHeight } from "../../hooks/useFillHeight";
 import { has } from "../../internal/data-slot";
 import { useControllableState } from "../../internal/useControllableState";
 import { EcoTable, type EcoTableCellScope, type EcoTableExpandedScope, type EcoTableHeadScope } from "./EcoTable";
@@ -33,6 +34,11 @@ export interface EcoDataTableProps extends Omit<HTMLAttributes<HTMLElement>, "ti
 	loading?: boolean;
 	/** Scroll area height, e.g. "330px" (the stylesheet default is 420px). */
 	maxHeight?: string;
+	/**
+	 * Fill the page down to the bottom of the window, for a screen that only shows this table:
+	 * the rows scroll inside the frame and the footer stays in view. Never shorter than 320px.
+	 */
+	fill?: boolean;
 	rowLabel?: (row: EcoTableRow) => string;
 	/** Message for a failed load; shows a notice with Retry instead of the table. */
 	error?: string;
@@ -123,6 +129,7 @@ export function EcoDataTable({
 	manualSort,
 	loading,
 	maxHeight,
+	fill,
 	rowLabel,
 	error,
 	errorTitle = "Rows did not load.",
@@ -161,6 +168,8 @@ export function EcoDataTable({
 	const [expanded, setExpanded] = useControllableState(expandedProp, defaultExpanded, onExpandedChange);
 
 	const clear = () => setSelected([]);
+	const frame = useRef<HTMLElement>(null);
+	useFillHeight(frame, fill ? "height" : false);
 	const scrollStyle = maxHeight ? { maxHeight } : undefined;
 	const isEmpty = !loading && !rows.length && has(empty) && !has(children);
 
@@ -228,7 +237,7 @@ export function EcoDataTable({
 		);
 
 	return (
-		<section className={cx("dtable", className)} aria-label={label ?? title} aria-busy={loading ? "true" : undefined} {...rest}>
+		<section ref={frame} className={cx("dtable", { "dtable--fill": fill }, className)} aria-label={label ?? title} aria-busy={loading ? "true" : undefined} {...rest}>
 			{selected.length ? (
 				<div className="dtable__top is-sel">
 					<span className="dtable__t" aria-live="polite">

@@ -160,6 +160,7 @@ export default [
 	{ name: "open", component: "EcoSelect", props: { label: "Site", options: sites, open: true }, vue: { modelValue: "lds" }, react: { value: "lds" } },
 	{ name: "searchable, open", component: "EcoSelect", props: { label: "Site", options: sites, searchable: true, searchPlaceholder: "Find a site", open: true } },
 	{ name: "searchable without a label", component: "EcoSelect", props: { options: sites, searchable: true } },
+	{ name: "searchable, label and placeholder, nothing chosen", component: "EcoSelect", props: { label: "Site", options: sites, searchable: true, placeholder: "Choose a site" } },
 	{ name: "clearable with a value", component: "EcoSelect", props: { label: "Site", options: sites, clearable: true, clearLabel: "Clear site" }, vue: { modelValue: "ams" }, react: { defaultValue: "ams" } },
 	{ name: "clearable, disabled", component: "EcoSelect", props: { label: "Site", options: sites, clearable: true, disabled: true }, vue: { modelValue: "ams" }, react: { value: "ams" } },
 	{ name: "loading, open", component: "EcoSelect", props: { label: "Site", options: sites, loading: true, loadingText: "Finding sites…", open: true, searchable: true } },

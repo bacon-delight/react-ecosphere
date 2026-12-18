@@ -3,6 +3,8 @@ import { cx } from "../../internal/cx";
 import { has } from "../../internal/data-slot";
 import { useControllableState } from "../../internal/useControllableState";
 import { useEcoId } from "../../hooks/useEcoId";
+import { useFillHeight } from "../../hooks/useFillHeight";
+import { useScrollable } from "../../internal/useScrollable";
 import type { EcoRowExpandable, EcoRowKey, EcoRowToggleLabel, EcoTableColumn, EcoTableRow, EcoTableSort } from "./types";
 
 /** Scope of a `renderCell` entry. */
@@ -55,6 +57,10 @@ export interface EcoTableProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
 	/** Accessible name of a row's checkbox target; defaults to the first column's text. */
 	rowLabel?: (row: EcoTableRow) => string;
 	selectAllLabel?: string;
+	/** Accessible name of the scroll wrapper while it scrolls, when there is no `caption`. */
+	scrollLabel?: string;
+	/** Grow to the bottom of the window when the page is short, for a screen that only shows this table. */
+	fill?: boolean;
 	/**
 	 * Rows that open a detail row (`renderExpanded`) under them: `true` for every row, or a
 	 * function picking them. Adds a toggle column after the selection column.
@@ -142,6 +148,8 @@ export function EcoTable({
 	wrapClass = "tablewrap",
 	rowLabel,
 	selectAllLabel = "Select all rows on this page",
+	scrollLabel = "Table",
+	fill,
 	expandable,
 	expandLabel = "Show details for",
 	collapseLabel = "Hide details for",
@@ -170,6 +178,10 @@ export function EcoTable({
 	const [expanded, setExpanded] = useControllableState(expandedProp, defaultExpanded, onExpandedChange);
 	const [scrolled, setScrolled] = useState(false);
 	const uid = useEcoId("tbl");
+	/* While the wrapper scrolls it is a tab stop, so the arrow keys can scroll it. */
+	const wrap = useRef<HTMLDivElement>(null);
+	const scrollable = useScrollable(wrap);
+	useFillHeight(wrap, fill ? "min" : false);
 
 	const keyOf = (row: EcoTableRow): EcoRowKey => (typeof rowKey === "function" ? rowKey(row) : (row[rowKey] as EcoRowKey));
 
@@ -333,7 +345,11 @@ export function EcoTable({
 
 	return (
 		<div
-			className={cx(wrapClass, { "is-scrolled": scrolled }, className)}
+			ref={wrap}
+			className={cx(wrapClass, { "is-scrolled": scrolled, "tablewrap--fill": fill }, className)}
+			tabIndex={scrollable ? 0 : undefined}
+			role={scrollable ? "group" : undefined}
+			aria-label={scrollable ? caption || scrollLabel : undefined}
 			{...rest}
 			onScroll={(e) => {
 				setScrolled(e.currentTarget.scrollLeft > 0);
