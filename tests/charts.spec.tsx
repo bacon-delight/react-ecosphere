@@ -19,6 +19,7 @@ import {
 	barWidth,
 	bands,
 	columnPath,
+	donutPath,
 	heatCuts,
 	heatStep,
 	labelledIndices,
@@ -490,6 +491,16 @@ describe("EcoPieChart and EcoDonutChart", () => {
 		expect(get(w, "text.donut__n").textContent).toBe("100");
 		expect(get(w, "text.donut__l").textContent).toBe("Requests");
 		expect(attr(w, "svg", "aria-label")).toMatch(/^Donut chart: 100 requests\. Replied: 38 \(38%\)/);
+	});
+
+	it("donut: a full ring is two whole circles with no radial edge (vue-ecosphere 1.10.1)", () => {
+		const d = donutPath(110, 110, 104, 68, 0, 360);
+		expect(d).not.toContain("L");
+		expect(d.match(/M/g)).toHaveLength(2);
+		expect(d.match(/Z/g)).toHaveLength(2);
+		const { container: w } = render(<EcoDonutChart data={[{ label: "Active", value: 1 }]} />);
+		expect(all(w, "path.pie__s")).toHaveLength(1);
+		expect(all(w, "path.pie__s")[0].getAttribute("d")).not.toContain("L");
 	});
 
 	it("empty data shows chart__empty", () => {
