@@ -14,6 +14,7 @@ import {
 	EcoRadarChart,
 	EcoStepLineChart,
 } from "../src/lib";
+import { fakeLink } from "./fake-link";
 import {
 	barWidth,
 	bands,
@@ -594,6 +595,48 @@ describe("EcoBarList", () => {
 	it("empty", () => {
 		const { container: w } = render(<EcoBarList items={[]} emptyText="No sales recorded." />);
 		expect(get(w, ".barlist__empty").textContent).toBe("No sales recorded.");
+	});
+
+	describe("item links (href, to, as)", () => {
+		const regions = [
+			{ name: "North", to: { path: "/regions/north" }, value: 2.1, display: "$2.10M" },
+			{ name: "South", href: "#south", value: 1.31, display: "$1.31M" },
+			{ name: "East", value: 0.86, display: "$0.86M" },
+		];
+
+		it("renders a `to` row through the link component, which navigates in the app", () => {
+			const navigate = vi.fn();
+			const Link = fakeLink(navigate);
+			const { container: w } = render(<EcoBarList as={Link} items={regions} />);
+			const a = get(all(w, ".barlist__row")[0], "a.barlist__n");
+			expect(a.getAttribute("href")).toBe("/app/regions/north");
+			expect(a.textContent).toBe("North");
+			fireEvent.click(a);
+			expect(navigate).toHaveBeenCalledWith({ path: "/regions/north" });
+		});
+
+		it("keeps `href` a plain link and leaves a row with neither unlinked", () => {
+			const navigate = vi.fn();
+			const Link = fakeLink(navigate);
+			const { container: w } = render(<EcoBarList as={Link} items={regions} />);
+			const [, south, east] = all(w, ".barlist__row");
+			const a = get(south, ".barlist__n");
+			expect(a.tagName).toBe("A");
+			expect(a.getAttribute("href")).toBe("#south");
+			fireEvent.click(a);
+			expect(navigate).not.toHaveBeenCalled();
+			expect(east.querySelector("a")).toBeNull();
+			expect(get(east, ".barlist__n").tagName).toBe("SPAN");
+		});
+
+		it("without `as`, a string `to` is a plain link and an object is text", () => {
+			const { container: w } = render(
+				<EcoBarList items={[{ name: "North", to: "/regions/north", value: 2.1 }, { name: "East", to: { path: "/regions/east" }, value: 1 }]} />,
+			);
+			const [north, east] = all(w, ".barlist__row");
+			expect(get(north, "a.barlist__n").getAttribute("href")).toBe("/regions/north");
+			expect(east.querySelector("a")).toBeNull();
+		});
 	});
 });
 

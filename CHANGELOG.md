@@ -3,6 +3,29 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.8.0 — 2026-12-19
+
+The components and stylesheet of [vue-ecosphere 1.8.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.8.0):
+bar list rows that route, and task row titles that wrap.
+
+### Added
+
+- **`EcoBarList` items take `to`.** `BarListItem.to` (`NavTarget`: a path string or a route
+  object), with the new `as` prop on `EcoBarList` (your router's link component, react-router's
+  `Link`), renders the item's name through that component with its `to`, as `as` works on
+  `EcoTabs` and `EcoProgressSteps`: an `a.barlist__n` that navigates client-side. It takes
+  precedence over `href`. Without `as`, `href` or a string `to` is a plain link and an object
+  leaves the name as text. `href` is unchanged, and an item with neither is not a link.
+- Tests: the bar list's link behaviour (a `to` row through `as`, `href` unchanged, a row with
+  neither, `to` without `as`), a parity case for `to` without a router, and a stylesheet check for
+  the task row title.
+
+### Fixed
+
+- From the stylesheet: **a long `EcoTaskRow` title wraps instead of running under the row's
+  actions.** The title (`taskrow__t`) shrinks with its column (`flex:0 1 auto`, `min-width:0`) and
+  wraps, breaking a long unbroken name where it must (`overflow-wrap:anywhere`).
+
 ## 1.7.0 — 2026-12-19
 
 The components and stylesheet of [vue-ecosphere 1.7.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.7.0):

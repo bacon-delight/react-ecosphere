@@ -1,4 +1,5 @@
 /** Types for the chart components (BarChart, LineChart, AreaChart, PieChart, ChartTooltip…). */
+import type { NavTarget } from "../layout/types";
 
 /**
  * A series slot: `1`…`6` map to `s1`…`s6` (`--cat-1`…`--cat-6`, in fixed order),
@@ -100,6 +101,12 @@ export interface BarListItem {
 	share?: string | number;
 	/** Makes the name a link. */
 	href?: string;
+	/**
+	 * The name's route, handed as `to` to `EcoBarList`'s `as` link component (react-router's
+	 * `Link`), taking precedence over `href`. Without `as`, `href` or a string `to` becomes the
+	 * anchor's `href`.
+	 */
+	to?: NavTarget;
 }
 
 /** One entry of a chart legend. */
