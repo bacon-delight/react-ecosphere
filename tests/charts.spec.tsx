@@ -47,6 +47,26 @@ const get = (root: ParentNode, sel: string) => {
 const texts = (root: ParentNode, sel: string) => all(root, sel).map((e) => e.textContent);
 const attr = (root: ParentNode, sel: string, name: string) => get(root, sel).getAttribute(name);
 
+/** Each cubic of a path made of M and C commands, sampled at 41 points (ends included). */
+function curves(d: string): { from: { x: number; y: number }; to: { x: number; y: number }; ys: number[]; xs: number[] }[] {
+	const out: { from: { x: number; y: number }; to: { x: number; y: number }; ys: number[]; xs: number[] }[] = [];
+	let cur = { x: 0, y: 0 };
+	for (const [, cmd, args] of d.matchAll(/([MC])([^MC]*)/g)) {
+		const n = args.trim().split(/[\s,]+/).map(Number);
+		if (cmd === "M") {
+			cur = { x: n[0], y: n[1] };
+			continue;
+		}
+		const [x1, y1, x2, y2, x, y] = n;
+		const at = (a: number, b: number, c: number, e: number, t: number) =>
+			(1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * e;
+		const ts = Array.from({ length: 41 }, (_, k) => k / 40);
+		out.push({ from: cur, to: { x, y }, xs: ts.map((t) => at(cur.x, x1, x2, x, t)), ys: ts.map((t) => at(cur.y, y1, y2, y, t)) });
+		cur = { x, y };
+	}
+	return out;
+}
+
 describe("chart utils", () => {
 	it("picks nice steps of 1, 2, 2.5 or 5 × 10ⁿ", () => {
 		expect(niceStep(17.75)).toBe(20);
@@ -94,13 +114,43 @@ describe("chart utils", () => {
 		expect([...thinByDistance([0, 30, 60, 200], 52)].sort((a, b) => a - b)).toEqual([0, 2, 3]);
 	});
 
+	it("smooths without overshooting: each curve stays between its two points (vue-ecosphere 1.9.0)", () => {
+		// The Catmull–Rom curve dipped below a run of zeros before a rise, and overshot peaks.
+		const series = [
+			[0, 0, 0, 0, 5],
+			[5, 0, 0, 0, 0],
+			[100, 0, 1, 100],
+			[210, 248, 232, 301, 288, 344, 362, 410],
+			[3, 3, 3],
+			[1, 9],
+		];
+		for (const data of series) {
+			const pts = data.map((v, i) => ({ x: 26 + i * 100, y: 200 - v * (data.length > 5 ? 0.4 : 10) }));
+			const segs = curves(smoothPath(pts));
+			expect(segs).toHaveLength(pts.length - 1);
+			segs.forEach((c, i) => {
+				expect(c.from).toEqual({ x: Number(pts[i].x.toFixed(1)), y: Number(pts[i].y.toFixed(1)) });
+				const lo = Math.min(c.from.y, c.to.y);
+				const hi = Math.max(c.from.y, c.to.y);
+				for (const y of c.ys) {
+					expect(y).toBeGreaterThanOrEqual(lo - 1e-9);
+					expect(y).toBeLessThanOrEqual(hi + 1e-9);
+				}
+				c.xs.slice(1).forEach((x, k) => expect(x).toBeGreaterThanOrEqual(c.xs[k] - 1e-9));
+			});
+		}
+		expect(smoothPath([])).toBe("");
+		expect(smoothPath([{ x: 4, y: 8 }])).toBe("M4.0 8.0");
+	});
+
 	it("draws the artifact's smoothed curve and step-after path", () => {
 		const d = smoothPath([
 			{ x: 26, y: 118.9 },
 			{ x: 147.1, y: 103.5 },
 			{ x: 268.3, y: 110 },
 		]);
-		expect(d.startsWith("M26.0 118.9C46.2 116.3,106.7 105.0,147.1 103.5C")).toBe(true);
+		// Monotone: the curve is flat where the line turns (the second point).
+		expect(d).toBe("M26.0 118.9C66.4 111.2,106.7 103.5,147.1 103.5C187.5 103.5,227.9 106.8,268.3 110.0");
 		expect(
 			stepPath([
 				{ x: 92, y: 144.2 },
@@ -148,8 +198,8 @@ describe("EcoAreaChart", () => {
 		expect(xl).toHaveLength(8);
 		expect(xl[7].classList.contains("on")).toBe(true);
 		expect(xl.slice(0, 7).every((t) => !t.classList.contains("on"))).toBe(true);
-		// Same geometry as the static preview.
-		expect(attr(w, "path.line", "d")).toMatch(/^M26\.0 118\.9C46\.2 116\.[34],106\.8 105\.0,147\.1 103\.5C/);
+		// Monotone smoothing: flat at the turn in Apr, where the preview's curve overshot.
+		expect(attr(w, "path.line", "d")).toMatch(/^M26\.0 118\.9C66\.4 111\.2,106\.[78] 103\.5,147\.1 103\.5C/);
 		const dot = all(w, "circle.dot")[7];
 		expect([dot.getAttribute("cx"), dot.getAttribute("cy")]).toEqual(["874.0", "37.9"]);
 		expect(all(w, "text.tiptxt")[0].textContent).toBe("210 requests");
@@ -161,6 +211,18 @@ describe("EcoAreaChart", () => {
 		expect(hit[0].getAttribute("tabindex")).toBe("0");
 		expect(hit[0].getAttribute("role")).toBe("img");
 		expect(hit[0].getAttribute("aria-label")).toBe("Mar: 210 requests.");
+	});
+
+	it("never draws below the baseline or above the highest point (vue-ecosphere 1.9.0)", () => {
+		// [0, 0, 0, 0, 5] dipped under the zero line between the last two zeros.
+		const { container: w } = render(<EcoAreaChart labels={["Mon", "Tue", "Wed", "Thu", "Fri"]} data={[0, 0, 0, 0, 5]} width={900} />);
+		const base = Number(attr(w, "line.ax", "y1"));
+		const peak = Number(all(w, "circle.dot")[4].getAttribute("cy"));
+		expect(peak).toBeLessThan(base);
+		const ys = curves(attr(w, "path.line", "d")!).flatMap((c) => c.ys);
+		expect(Math.max(...ys)).toBeLessThanOrEqual(base + 1e-9);
+		expect(Math.min(...ys)).toBeGreaterThanOrEqual(peak - 1e-9);
+		expect(attr(w, "path.area", "d")).toContain(attr(w, "path.line", "d")!);
 	});
 
 	it("drops the labels in small multiples", () => {
