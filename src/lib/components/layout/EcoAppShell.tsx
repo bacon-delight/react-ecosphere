@@ -30,6 +30,12 @@ export interface EcoAppShellProps extends HTMLAttributes<HTMLDivElement> {
 	 */
 	topbarStyle?: "static" | "inset" | "island" | "none";
 	/**
+	 * Where `user` goes. `auto` (default): the sidebar foot beside the rail button when `topbarStyle`
+	 * is `none`, the end of the topbar otherwise. `sidebar`: always the foot, even with a topbar.
+	 * `topbar`: always the topbar.
+	 */
+	userPlacement?: "auto" | "sidebar" | "topbar";
+	/**
 	 * With `inset` or `island`: hide the bar while scrolling down, show it on any scroll up.
 	 * Turn it on per page (long reading, long forms), for example from the route's data.
 	 */
@@ -57,7 +63,7 @@ export interface EcoAppShellProps extends HTMLAttributes<HTMLDivElement> {
 	topbar?: ReactNode;
 	/** Controls at the end of the topbar (notifications, account). */
 	topbarEnd?: ReactNode;
-	/** The signed-in user (avatar, account menu): after `topbarEnd`, or in the sidebar foot with `topbarStyle="none"` (vue-ecosphere's `#user` slot). */
+	/** The signed-in user (avatar, account menu): after `topbarEnd`, or in the sidebar foot with `topbarStyle="none"` or `userPlacement="sidebar"` (vue-ecosphere's `#user` slot). */
 	user?: ReactNode;
 	/** The work area. */
 	children?: ReactNode;
@@ -90,6 +96,7 @@ export function EcoAppShell({
 	navLabel = "Primary",
 	contentTag = "main",
 	topbarStyle = "inset",
+	userPlacement = "auto",
 	topbarAutoHide = false,
 	scroller = null,
 	rail: railProp,
@@ -218,7 +225,8 @@ export function EcoAppShell({
 			<EcoIcon name="arrow-left-s-line" />
 		</button>
 	);
-	const userInSidebar = topbarStyle === "none" && user != null && user !== false;
+	const userPlacedInSidebar = userPlacement === "sidebar" || (userPlacement === "auto" && topbarStyle === "none");
+	const userInSidebar = userPlacedInSidebar && user != null && user !== false;
 
 	/** Following a link inside the drawer closes it. */
 	const onNavClick = (e: MouseEvent<HTMLElement>) => {
@@ -284,7 +292,7 @@ export function EcoAppShell({
 					</button>
 					{topbar ?? <p className="topbar__where">{where}</p>}
 					{topbarEnd}
-					{topbarStyle !== "none" && user}
+					{!userPlacedInSidebar && user}
 				</header>
 				{contentTag === "div" ? <div className="work">{children}</div> : <main className="work">{children}</main>}
 			</div>

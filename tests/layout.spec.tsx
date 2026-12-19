@@ -208,6 +208,43 @@ describe("EcoHeroPanelRow", () => {
 	});
 });
 
+describe("EcoAppShell userPlacement (vue-ecosphere 1.12.0)", () => {
+	const user = <button className="avatar" type="button">AJ</button>;
+	const where = (props: Record<string, unknown>) => {
+		const { container } = render(<EcoAppShell user={user} {...props} />);
+		const found = {
+			sidebar: !!container.querySelector(".sidebar__me .sidebar__user .avatar"),
+			topbar: !!container.querySelector(".topbar .avatar"),
+			rails: container.querySelectorAll(".sidebar .railbtn").length,
+			beside: !!container.querySelector(".sidebar__me .railbtn"),
+		};
+		return found;
+	};
+
+	it("auto follows topbarStyle: the foot only with none", () => {
+		expect(where({})).toMatchObject({ sidebar: false, topbar: true, rails: 1 });
+		expect(where({ userPlacement: "auto" })).toMatchObject({ sidebar: false, topbar: true });
+		expect(where({ topbarStyle: "none" })).toMatchObject({ sidebar: true, topbar: false, rails: 1, beside: true });
+	});
+
+	it("sidebar always puts user in the foot beside the rail button, never the topbar", () => {
+		for (const topbarStyle of ["inset", "island", "static", "none"]) {
+			expect(where({ userPlacement: "sidebar", topbarStyle })).toMatchObject({ sidebar: true, topbar: false, rails: 1, beside: true });
+		}
+	});
+
+	it("topbar always puts user in the topbar", () => {
+		expect(where({ userPlacement: "topbar" })).toMatchObject({ sidebar: false, topbar: true });
+		expect(where({ userPlacement: "topbar", topbarStyle: "none" })).toMatchObject({ sidebar: false, topbar: true });
+	});
+
+	it("keeps the rail button alone without a user", () => {
+		const { container } = render(<EcoAppShell userPlacement="sidebar" />);
+		expect(container.querySelector(".sidebar__me")).toBeNull();
+		expect(container.querySelectorAll(".sidebar .railbtn")).toHaveLength(1);
+	});
+});
+
 describe("EcoCard", () => {
 	it("renders the head only when it has something to show", () => {
 		const { container, rerender } = render(<EcoCard>Body</EcoCard>);

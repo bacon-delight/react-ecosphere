@@ -3,6 +3,19 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.12.0 — 2026-12-20
+
+The components and stylesheet of [vue-ecosphere 1.12.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.12.0):
+`user` can sit in the sidebar foot even with a topbar.
+
+### Added
+
+- **`EcoAppShell` takes `userPlacement`** (`"auto" | "sidebar" | "topbar"`, default `"auto"`), which
+  decides where the `user` prop goes. `auto` is today's behaviour (the sidebar foot with
+  `topbarStyle="none"`, the topbar otherwise); `sidebar` always renders it in `.sidebar__me` beside
+  the rail button and never in the topbar; `topbar` always renders it in the topbar. Same markup and
+  classes as before. Tests for all three values and two parity cases.
+
 ## 1.11.0 — 2026-12-20
 
 The components and stylesheet of [vue-ecosphere 1.11.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.11.0):

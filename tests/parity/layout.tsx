@@ -85,6 +85,20 @@ export default [
 		vueSlots: { user: () => h("button", { class: "avatar", type: "button" }, "AJ"), "sidebar-foot": () => h("span", { class: "foot" }, "v1") },
 		react: { user: <button className="avatar" type="button">AJ</button>, sidebarFoot: <span className="foot">v1</span> },
 	},
+	{
+		name: "user placement sidebar, with a topbar",
+		component: "EcoAppShell",
+		props: { userPlacement: "sidebar" },
+		vueSlots: { user: () => h("button", { class: "avatar", type: "button" }, "AJ") },
+		react: { user: <button className="avatar" type="button">AJ</button> },
+	},
+	{
+		name: "user placement topbar, no topbar style",
+		component: "EcoAppShell",
+		props: { userPlacement: "topbar", topbarStyle: "none" },
+		vueSlots: { user: () => h("button", { class: "avatar", type: "button" }, "AJ") },
+		react: { user: <button className="avatar" type="button">AJ</button> },
+	},
 	{ name: "no topbar, no user: rail button alone", component: "EcoAppShell", props: { topbarStyle: "none" } },
 
 	{ name: "name and detail", component: "EcoAccountMenu", props: { name: "Alex Jordan", detail: "Owner", items: accountMenuItems } },
