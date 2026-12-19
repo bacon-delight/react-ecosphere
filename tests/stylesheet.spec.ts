@@ -35,6 +35,37 @@ describe("task row title", () => {
 	});
 });
 
+describe("card hierarchy (vue-ecosphere 1.9.0)", () => {
+	it("spaces an eyebrow from the title under it, and styles the subtitle as a muted caption line", () => {
+		expect(css).toContain(".card__head .eyebrow + .card-title{margin-top:6px}");
+		expect(rule(".card__sub")).toBe("margin:4px 0 0;font:var(--text-caption);color:var(--text-muted)");
+	});
+
+	it("keeps a head inside a card body flush however deep it sits, except a nested card's own head", () => {
+		// EcoStat wraps its head in a div, so the direct-child rule left it padded twice.
+		expect(css).toContain(".chart > .card__head,.card__body > .card__head,.card__body :not(.card) > .card__head{padding:0}");
+	});
+
+	it("makes an empty state in a card body or a data table compact", () => {
+		expect(rule(".card__body .empty,.dtable .empty")).toBe("padding:40px 20px 32px");
+		expect(rule(".card__body .empty__ico,.dtable .empty__ico")).toContain("width:72px;height:72px");
+		expect(rule(".card__body .empty__t,.dtable .empty__t")).toContain("font-size:18px");
+	});
+
+	it("wraps a table cell's secondary line", () => {
+		expect(rule(".table__s")).toContain("white-space:normal");
+	});
+
+	it("gives a list of rows in a narrow container the narrow layouts", () => {
+		expect(rule(".listrows")).toContain("container:listrows / inline-size");
+		expect(rule(".split .listrows")).toContain("container-type:normal");
+		const at = styleRules(css);
+		const inContainer = (q: string) => at.filter((r) => r.at === `@container listrows ${q}`);
+		expect(inContainer("(max-width:720px)").some((r) => r.selectors.includes(".listrow__p") && /display:none/.test(r.decls))).toBe(true);
+		expect(inContainer("(max-width:520px)").some((r) => r.selectors.includes(".listrow") && /display:grid/.test(r.decls))).toBe(true);
+	});
+});
+
 describe("rows: the title button covers the row", () => {
 	it("stretches the button over the row, keeps the other controls above it, and rings the row", () => {
 		expect(rule("button.rowitem__n::after")).toContain("position:absolute;inset:0");

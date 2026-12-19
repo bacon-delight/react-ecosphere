@@ -3,6 +3,44 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## Unreleased
+
+The components and stylesheet of [vue-ecosphere 1.9.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.9.0):
+a card subtitle, and card, empty state, table, list row and area chart fixes.
+
+### Added
+
+- **`EcoCard` takes a `subtitle`** (`ReactNode`): one muted line under the title, `p.card__sub`,
+  inside the head's text block, after the title and before `head`. It works with or without an
+  eyebrow, and a subtitle alone is enough to render the head. Use it for a sentence about what the
+  card is for, and keep the eyebrow to a short label. Without a subtitle the head's markup is
+  unchanged.
+- Tests: the subtitle's markup, parity cases for a subtitle with a title, with an eyebrow, head and
+  actions, alone and as a node, a parity case and a check that the area chart's curve stays between
+  the baseline and its peak, and stylesheet checks for the fixes below.
+
+### Fixed
+
+- **`EcoAreaChart`'s curve no longer overshoots.** `smoothPath` is now monotone cubic interpolation
+  (Fritsch–Carlson, as d3's `curveMonotoneX`) instead of Catmull–Rom, which dipped below the
+  baseline (`[0, 0, 0, 0, 5]` drew under the zero line) and could rise above a peak. Each piece of
+  the curve stays between its two points; the points and the area's baseline are unchanged.
+- From the stylesheet:
+  - **An eyebrow over a card title has room**: a 6px gap (`.card__head .eyebrow + .card-title`).
+  - **A stat inside a card body is no longer padded twice**: any `card__head` inside a card body
+    is flush (`.card__body :not(.card) > .card__head`), so `<EcoCard><EcoStat /></EcoCard>` lines
+    up with the card's title; a nested `EcoCard`'s own head keeps its padding.
+  - **An empty state inside a card body or a data table is compact** (40px and 32px of padding,
+    the 72px icon well, an 18px headline), so it no longer outranks the container's title. A
+    page-level empty state keeps its full size.
+  - **A table cell's secondary line (`table__s`) wraps** inside its column in a `table--nowrap`
+    table instead of widening it; the name, figures and headers stay on one line.
+  - **A list of rows in a narrow container takes the narrow layouts.** `EcoListRows` (`.listrows`)
+    is an inline-size container: at 720px and below the preview drops out, at 520px and below the
+    rows stack, the title over a wrapping subtitle, as in a narrow window. The app shell's split
+    list still answers to the window only. A list of rows takes its width from its container, so
+    give it one in a shrink-to-fit box (a flex row item with no width, an inline-block).
+
 ## 1.8.0 — 2026-12-19
 
 The components and stylesheet of [vue-ecosphere 1.8.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.8.0):
