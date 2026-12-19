@@ -3,6 +3,26 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.10.0 — 2026-12-20
+
+The components and stylesheet of [vue-ecosphere 1.10.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.10.0):
+a padded card footer.
+
+### Added
+
+- **`EcoCard` pads its `footer`.** It renders inside `div.card__foot` (only when a footer is
+  given): the body's 20px side and bottom inset, no top padding, and its children in a wrapping row
+  with a 12px gap, so a button or link there no longer sits flush against the card's edges.
+- **`flushFooter` prop.** Keeps the old edge-to-edge footer for a bar that brings its own padding,
+  such as `EcoPagination form="bar"`; the wrapper takes `card__foot--flush`.
+- Tests: the wrapper's markup and order, its absence without a footer, the flush variant, and
+  parity cases for a footer action and a flush footer.
+
+### Changed
+
+- A card with a `footer` gains the `card__foot` wrapper in its markup. A footer that is a bar with
+  its own padding needs `flushFooter` to look as before.
+
 ## 1.9.1 — 2026-12-19
 
 The stylesheet of [vue-ecosphere 1.9.1](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.9.1).

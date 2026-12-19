@@ -122,6 +122,8 @@ export default [
 		react: { bodyStyle: { paddingTop: "6px" }, head: <div className="stat__value">18</div>, actions: <div className="wknav">nav</div>, footer: <div className="card__foot">f</div> },
 		vueSlots: { head: () => h("div", { class: "stat__value" }, "18"), actions: () => h("div", { class: "wknav" }, "nav"), footer: () => h("div", { class: "card__foot" }, "f") },
 	},
+	{ name: "footer action", component: "EcoCard", props: { title: "Applications" }, children: "Body", vueSlots: { footer: () => h("button", { class: "btn", type: "button" }, "View details") }, react: { footer: <button className="btn" type="button">View details</button> } },
+	{ name: "flush footer", component: "EcoCard", props: { title: "Applications", flushFooter: true }, children: "Body", vueSlots: { footer: () => h("nav", "pager") }, react: { footer: <nav>pager</nav> } },
 	{ name: "head slot without eyebrow", component: "EcoCard", props: { title: "T" }, vueSlots: { head: () => h("span", "h") }, react: { head: <span>h</span> } },
 	{ name: "flush", component: "EcoCard", props: { flush: true, title: "Table" }, children: "rows" },
 	{ name: "flush with bodyStyle", component: "EcoCard", props: { flush: true }, vue: { bodyStyle: { minHeight: "40px" } }, react: { bodyStyle: { minHeight: "40px" } } },

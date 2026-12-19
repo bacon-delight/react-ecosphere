@@ -236,6 +236,17 @@ describe("EcoCard", () => {
 		rerender(<EcoCard title="Upcoming" />);
 		expect(container.querySelector(".card__head")?.innerHTML).toBe('<h2 class="card-title">Upcoming</h2>');
 	});
+
+	it("wraps the footer in card__foot after the body, and flushFooter makes it flush (vue-ecosphere 1.10.0)", () => {
+		const kids = (c: HTMLElement) => [...c.querySelector(".card")!.children].map((e) => e.className);
+		const { container, rerender } = render(<EcoCard title="Applications" footer={<button type="button">View details</button>}>Body</EcoCard>);
+		expect(kids(container)).toEqual(["card__head", "card__body", "card__foot"]);
+		expect(container.querySelector(".card__foot > button")?.textContent).toBe("View details");
+		rerender(<EcoCard flushFooter footer={<nav>pager</nav>}>Body</EcoCard>);
+		expect(kids(container)).toEqual(["card__body", "card__foot card__foot--flush"]);
+		rerender(<EcoCard title="Applications">Body</EcoCard>);
+		expect(container.querySelector(".card__foot")).toBeNull();
+	});
 });
 
 describe("EcoThread", () => {
