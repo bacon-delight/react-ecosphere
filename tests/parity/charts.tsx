@@ -218,9 +218,10 @@ export default [
 	{ name: "empty: no series", component: "EcoRadarChart", props: { axes, series: [], emptyText: "No scores." } },
 
 	/* Heatmap */
-	{ name: "7 × 24, label and format", component: "EcoHeatmap", props: { rows: days, columns: hours, values: weekByHour, label: "Requests by weekday and hour", format: requestsText } },
-	{ name: "1 × 2", component: "EcoHeatmap", props: { rows: ["Fri"], columns: ["14", "15"], values: [[3, 0]], label: "Requests by hour", format: (v: number) => `${v} requests` } },
-	{ name: "steps 0 to 4, default label and format", component: "EcoHeatmap", props: { rows: ["Mon"], columns: ["0", "1", "2", "3", "4"], values: [[0, 1, 10, 100, 18240]] } },
+	{ name: "7 × 24, ariaLabel and format", component: "EcoHeatmap", props: { rows: days, columns: hours, values: weekByHour, ariaLabel: "Requests by weekday and hour", format: requestsText } },
+	{ name: "1 × 2", component: "EcoHeatmap", props: { rows: ["Fri"], columns: ["14", "15"], values: [[3, 0]], ariaLabel: "Requests by hour", format: (v: number) => `${v} requests` } },
+	{ name: "steps 0 to 4, default ariaLabel and format", component: "EcoHeatmap", props: { rows: ["Mon"], columns: ["0", "1", "2", "3", "4"], values: [[0, 1, 10, 100, 18240]] } },
+	{ name: "tied low counts keep distinct steps", component: "EcoHeatmap", props: { rows: ["Mon", "Tue"], columns: ["0", "1", "2", "3", "4", "5"], values: [[1, 1, 1, 1, 1, 1], [1, 1, 2, 2, 0, 50]] } },
 	{ name: "all zero", component: "EcoHeatmap", props: { rows: ["Mon", "Tue"], columns: ["9", "10", "11"], values: [[0, 0, 0], [0, 0, 0]] } },
 	{ name: "ragged: short, long and missing rows are blank", component: "EcoHeatmap", props: { rows: ["Mon", "Tue", "Wed"], columns: ["9", "10", "11"], values: [[1, 2], [3, 4, 5, 6]] } },
 	{ name: "no rows", component: "EcoHeatmap", props: { rows: [], columns: ["9", "10"], values: [] } },

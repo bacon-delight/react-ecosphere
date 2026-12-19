@@ -12,7 +12,7 @@ export interface EcoHeatmapProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
 	/** One row of values per row label, one value per column (`rows.length` × `columns.length`). */
 	values: number[][];
 	/** Accessible name of the grid: "Requests by weekday and hour". */
-	label?: string;
+	ariaLabel?: string;
 	/** Formats a value for the tooltip and each cell's label: `(v) => v + " requests"`. */
 	format?: ChartFormat;
 }
@@ -35,13 +35,14 @@ const clamp = (v: number, n: number) => Math.min(Math.max(v, 0), Math.max(n - 1,
 /**
  * Heatmap — one amount across two categories, such as requests by weekday and hour: a CSS grid of
  * cells with the row and column headers, each cell shaded on the chart ramp in five steps. Step 0
- * (`--p0`) is zero; steps 1–4 (`--p2`…`--p5`) are the quartiles of the values above zero, so a few
- * busy hours never wash out the rest. A missing value is a blank cell, never a zero.
+ * (`--p0`) is zero; steps 1–4 (`--p2`…`--p5`) are the quartiles of the distinct values above zero,
+ * so a few busy hours never wash out the rest and a run of equal low counts never takes the top
+ * step. A missing value is a blank cell, never a zero.
  * The grid is `role="grid"` and one tab stop: the arrow keys move between cells, Home and End to the
  * ends of a row, Ctrl+Home and Ctrl+End to the first and last cell. The cell under the pointer or
  * focus opens a ChartTooltip. Each cell is named "<row> <column>: <value>".
  */
-export function EcoHeatmap({ rows, columns, values, label = "Heatmap", format, className, ...rest }: EcoHeatmapProps) {
+export function EcoHeatmap({ rows, columns, values, ariaLabel = "Heatmap", format, className, ...rest }: EcoHeatmapProps) {
 	const root = useRef<HTMLDivElement>(null);
 	/** The cell under the pointer or focus, whose tooltip is open. */
 	const [active, setActive] = useState<At | null>(null);
@@ -68,7 +69,7 @@ export function EcoHeatmap({ rows, columns, values, label = "Heatmap", format, c
 	/* A grid that is not rows × columns still renders: warn once per shape, never throw. */
 	const problem = heatmapProblem(rows, columns.length, values);
 	useEffect(() => {
-		if (problem) console.warn(problem);
+		if (problem) console.warn(`[react-ecosphere] ${problem}`);
 	}, [problem]);
 
 	const stop: At = { r: clamp(roving.r, rows.length), c: clamp(roving.c, columns.length) };
@@ -117,7 +118,7 @@ export function EcoHeatmap({ rows, columns, values, label = "Heatmap", format, c
 				<div
 					className="heatmap__grid"
 					role="grid"
-					aria-label={label}
+					aria-label={ariaLabel}
 					style={{ "--heatmap-cols": columns.length } as CSSProperties}
 					onKeyDown={onKeyDown}
 				>
