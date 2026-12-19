@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { forwardRef, useState, type AnchorHTMLAttributes } from "react";
-import { EcoAppShell, EcoCard, EcoDivider, EcoHero, EcoHeroPanelRow, EcoMasthead, EcoNavItem, EcoThread, EcoTimetable } from "../src/lib";
+import { EcoAccountMenu, EcoAppShell, EcoCard, EcoDivider, EcoHero, EcoHeroPanelRow, EcoMasthead, EcoNavItem, EcoThread, EcoTimetable } from "../src/lib";
 
 afterEach(() => {
 	document.body.removeAttribute("data-rail");
@@ -456,5 +456,46 @@ describe("EcoAppShell drawer (1.2.1)", () => {
 		});
 		expect(onOpenChange).toHaveBeenCalledWith(false);
 		unmount();
+	});
+});
+
+describe("EcoAccountMenu (vue-ecosphere 1.11.0)", () => {
+	const items = [{ label: "Profile", value: "profile" }, { type: "separator" as const }, { label: "Sign out", value: "signout", danger: true }];
+
+	it("renders the name and detail in one trigger button, with initials and a decorative chevron", () => {
+		const { container } = render(<EcoAccountMenu name="alex jordan smith" detail="Owner" items={items} />);
+		const btn = container.querySelector("button.acct")!;
+		expect(btn.querySelector(".acct__name")?.textContent).toBe("alex jordan smith");
+		expect(btn.querySelector(".acct__detail")?.textContent).toBe("Owner");
+		expect(btn.querySelector(".avatar.avatar--sm")?.textContent).toBe("AJ");
+		expect(btn.querySelector("i.ri-expand-up-down-line")?.getAttribute("aria-hidden")).toBe("true");
+		expect(btn.getAttribute("aria-label")).toBe("Account, alex jordan smith");
+	});
+
+	it("takes its own initials, photo and label", () => {
+		const { container, rerender } = render(<EcoAccountMenu name="Alex Jordan" initials="XY" label="Your account" items={items} />);
+		expect(container.querySelector(".avatar")?.textContent).toBe("XY");
+		expect(container.querySelector("button.acct")?.getAttribute("aria-label")).toBe("Your account");
+		rerender(<EcoAccountMenu name="Alex Jordan" src="/a.png" items={items} />);
+		expect(container.querySelector(".avatar img")?.getAttribute("src")).toBe("/a.png");
+	});
+
+	it("opens the items and calls onSelect with the chosen value", () => {
+		const onSelect = vi.fn();
+		const { container } = render(<EcoAccountMenu name="Alex Jordan" detail="Owner" items={items} onSelect={onSelect} />);
+		expect(container.querySelector('[role="menu"]')!.classList.contains("is-open")).toBe(false);
+		fireEvent.click(container.querySelector("button.acct")!);
+		expect(container.querySelector('[role="menu"]')!.classList.contains("is-open")).toBe(true);
+		const opts = [...container.querySelectorAll('[role="menuitem"]')];
+		expect(opts.map((o) => o.textContent)).toEqual(["Profile", "Sign out"]);
+		fireEvent.click(opts[1]);
+		expect(onSelect).toHaveBeenCalledWith("signout");
+		expect(container.querySelector(".menu .acct__head .acct__name")?.textContent).toBe("Alex Jordan");
+	});
+
+	it("replaces the menu header with `head`", () => {
+		const { container } = render(<EcoAccountMenu name="Alex Jordan" items={items} head={<p className="mine">Signed in</p>} />);
+		expect(container.querySelector(".acct__head")).toBeNull();
+		expect(container.querySelector(".menu .mine")?.textContent).toBe("Signed in");
 	});
 });
