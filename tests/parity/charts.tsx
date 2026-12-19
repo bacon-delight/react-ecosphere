@@ -114,6 +114,7 @@ const areaCases: ParityCase[] = [
 	{ name: "one point, value format, caption", component: "EcoAreaChart", props: { labels: ["Oct"], data: [410], valueFormat: usd, caption: "One month so far", ariaLabel: "Requests" } },
 	{ name: "head slot", component: "EcoAreaChart", props: { labels: months, data: received, width: 600 }, vueSlots: { head: vueHead }, react: { head: reactHead } },
 	{ name: "client", component: "EcoAreaChart", props: { labels: months, data: received, unit: "requests" }, mode: "client" },
+	{ name: "zeros before a rise (monotone curve)", component: "EcoAreaChart", props: { labels: ["Mon", "Tue", "Wed", "Thu", "Fri"], data: [0, 0, 0, 0, 5], width: 900 } },
 ];
 
 export default [
