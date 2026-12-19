@@ -220,6 +220,22 @@ describe("EcoCard", () => {
 		expect(container.querySelector(".card__head > h3.card-title")?.textContent).toBe("Upcoming");
 		expect(container.querySelector<HTMLElement>(".card__body")!.style.padding).toBe("0px");
 	});
+
+	it("renders a subtitle under the title, in the head's text block (vue-ecosphere 1.9.0)", () => {
+		const kids = (c: HTMLElement) => [...c.querySelectorAll(".card__head > div > *")].map((e) => e.className);
+		const { container, rerender } = render(<EcoCard title="Running cost" subtitle="What the platform costs to run, before any tenant" />);
+		expect(kids(container)).toEqual(["card-title", "card__sub"]);
+		expect(container.querySelector("p.card__sub")?.textContent).toBe("What the platform costs to run, before any tenant");
+		rerender(<EcoCard eyebrow="Platform" title="Running cost" subtitle={<b>Before any tenant</b>} />);
+		expect(kids(container)).toEqual(["eyebrow", "card-title", "card__sub"]);
+		expect(container.querySelector("p.card__sub")?.innerHTML).toBe("<b>Before any tenant</b>");
+		// A subtitle alone renders the head; without one the head is unchanged.
+		rerender(<EcoCard subtitle="Before any tenant">Body</EcoCard>);
+		expect(container.querySelector(".card__head > div > p.card__sub")?.textContent).toBe("Before any tenant");
+		expect(container.querySelector(".card-title")).toBeNull();
+		rerender(<EcoCard title="Upcoming" />);
+		expect(container.querySelector(".card__head")?.innerHTML).toBe('<h2 class="card-title">Upcoming</h2>');
+	});
 });
 
 describe("EcoThread", () => {

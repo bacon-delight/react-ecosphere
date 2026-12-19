@@ -126,6 +126,10 @@ export default [
 	{ name: "flush", component: "EcoCard", props: { flush: true, title: "Table" }, children: "rows" },
 	{ name: "flush with bodyStyle", component: "EcoCard", props: { flush: true }, vue: { bodyStyle: { minHeight: "40px" } }, react: { bodyStyle: { minHeight: "40px" } } },
 	{ name: "slot title and eyebrow", component: "EcoCard", slots: { eyebrow: "E", title: "T" } },
+	{ name: "title and subtitle", component: "EcoCard", props: { title: "Running cost", subtitle: "What the platform costs to run, before any tenant" }, children: "Body" },
+	{ name: "eyebrow, title, subtitle, head and actions", component: "EcoCard", props: { eyebrow: "Platform", title: "Running cost", subtitle: "Before any tenant" }, vueSlots: { head: () => h("div", { class: "stat__value" }, "18"), actions: () => h("button", { class: "link", type: "button" }, "All") }, react: { head: <div className="stat__value">18</div>, actions: <button className="link" type="button">All</button> } },
+	{ name: "subtitle alone", component: "EcoCard", props: { subtitle: "Before any tenant" }, children: "Body" },
+	{ name: "subtitle node", component: "EcoCard", props: { title: "Running cost" }, vueSlots: { subtitle: () => h("b", "Before any tenant") }, react: { subtitle: <b>Before any tenant</b> } },
 
 	{ name: "plain", component: "EcoDivider" },
 	{ name: "plain first", component: "EcoDivider", props: { first: true } },

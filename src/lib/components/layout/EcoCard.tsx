@@ -7,6 +7,8 @@ export interface EcoCardProps extends Omit<HTMLAttributes<HTMLElement>, "title">
 	eyebrow?: ReactNode;
 	/** Card title (`card-title`), text or a node. */
 	title?: ReactNode;
+	/** Muted one-line description under the title (`card__sub`), text or a node. */
+	subtitle?: ReactNode;
 	/** Heading level of the title. */
 	as?: "h2" | "h3" | "h4";
 	/** Element to render. */
@@ -32,12 +34,14 @@ export interface EcoCardProps extends Omit<HTMLAttributes<HTMLElement>, "title">
 
 /**
  * Card — the resting surface: `--el-rest` and nothing more, and it does not lift on hover.
- * An optional head carries an eyebrow or a card title on the left and controls on the right
- * (`actions`); the body holds the content. `footer` sits after the body, edge to edge.
+ * An optional head carries an eyebrow, a card title and a muted one-line subtitle on the left and
+ * controls on the right (`actions`); the body holds the content. `footer` sits after the body,
+ * edge to edge. Keep the eyebrow to a short label: a sentence about the card is its subtitle.
  */
 export function EcoCard({
 	eyebrow,
 	title,
+	subtitle,
 	as: As = "h2",
 	tag: Tag = "div",
 	flush,
@@ -60,12 +64,13 @@ export function EcoCard({
 			className={cx("card", { "card--fill": fill }, className)}
 			{...rest}
 		>
-			{(eyebrow || title || head != null || actions != null) && (
+			{(eyebrow || title || subtitle || head != null || actions != null) && (
 				<div className="card__head">
-					{eyebrow || head != null ? (
+					{eyebrow || subtitle || head != null ? (
 						<div>
 							{eyebrow && <p className="eyebrow">{eyebrow}</p>}
 							{titleEl}
+							{subtitle && <p className="card__sub">{subtitle}</p>}
 							{head}
 						</div>
 					) : (
