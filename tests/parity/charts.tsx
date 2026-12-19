@@ -63,6 +63,11 @@ const slices = [
 	{ label: "Draft", value: 7 },
 ];
 const axes = ["Speed", "Accuracy", "Coverage", "Cost", "Support", "Uptime"];
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const hours = Array.from({ length: 24 }, (_, h) => String(h));
+const byHour = [0, 0, 0, 0, 0, 0, 2, 9, 36, 84, 114, 122, 96, 104, 120, 110, 76, 42, 24, 16, 10, 6, 2, 1];
+const weekByHour = [1, 0.96, 1.04, 0.92, 0.84, 0.24, 0.04].map((d) => byHour.map((v) => Math.round(v * d)));
+const requestsText = (v: number) => (v === 1 ? "1 request" : `${v.toLocaleString("en-US")} requests`);
 const thisQuarter = { name: "This quarter", values: [82, 74, 64, 58, 88, 92] };
 const lastQuarter = { name: "Last quarter", values: [66, 70, 52, 64, 72, 86] };
 
@@ -211,4 +216,15 @@ export default [
 	{ name: "max, rings, legend value, clamping, slots", component: "EcoRadarChart", props: { axes: ["A", "B", "C", "D", "E"], series: [{ name: "X", values: [3, 12, -1, 5, 7], slot: 4 }, { name: "Y", values: [6, 6, 6], slot: "rest" }, { name: "Z", values: [1, 1, 1, 1, 1] }], max: 10, rings: 5, legendValue: (s: { name: string }) => s.name.toLowerCase() } },
 	{ name: "empty: fewer than three axes", component: "EcoRadarChart", props: { axes: ["A", "B"], series: [thisQuarter], title: "Profile" } },
 	{ name: "empty: no series", component: "EcoRadarChart", props: { axes, series: [], emptyText: "No scores." } },
+
+	/* Heatmap */
+	{ name: "7 × 24, ariaLabel and format", component: "EcoHeatmap", props: { rows: days, columns: hours, values: weekByHour, ariaLabel: "Requests by weekday and hour", format: requestsText } },
+	{ name: "1 × 2", component: "EcoHeatmap", props: { rows: ["Fri"], columns: ["14", "15"], values: [[3, 0]], ariaLabel: "Requests by hour", format: (v: number) => `${v} requests` } },
+	{ name: "steps 0 to 4, default ariaLabel and format", component: "EcoHeatmap", props: { rows: ["Mon"], columns: ["0", "1", "2", "3", "4"], values: [[0, 1, 10, 100, 18240]] } },
+	{ name: "tied low counts keep distinct steps", component: "EcoHeatmap", props: { rows: ["Mon", "Tue"], columns: ["0", "1", "2", "3", "4", "5"], values: [[1, 1, 1, 1, 1, 1], [1, 1, 2, 2, 0, 50]] } },
+	{ name: "all zero", component: "EcoHeatmap", props: { rows: ["Mon", "Tue"], columns: ["9", "10", "11"], values: [[0, 0, 0], [0, 0, 0]] } },
+	{ name: "ragged: short, long and missing rows are blank", component: "EcoHeatmap", props: { rows: ["Mon", "Tue", "Wed"], columns: ["9", "10", "11"], values: [[1, 2], [3, 4, 5, 6]] } },
+	{ name: "no rows", component: "EcoHeatmap", props: { rows: [], columns: ["9", "10"], values: [] } },
+	{ name: "extra class and attribute", component: "EcoHeatmap", props: { rows: ["Mon"], columns: ["9"], values: [[2]] }, vue: { class: "extra", "data-x": "1" }, react: { className: "extra", "data-x": "1" } },
+	{ name: "client", component: "EcoHeatmap", props: { rows: days, columns: hours, values: weekByHour, format: requestsText }, mode: "client" },
 ] satisfies ParityCase[];

@@ -19,4 +19,6 @@ export { EcoDonutChart } from "./EcoDonutChart";
 export type { EcoDonutChartProps } from "./EcoDonutChart";
 export { EcoRadarChart } from "./EcoRadarChart";
 export type { EcoRadarChartProps } from "./EcoRadarChart";
+export { EcoHeatmap } from "./EcoHeatmap";
+export type { EcoHeatmapProps } from "./EcoHeatmap";
 export type * from "./types";
