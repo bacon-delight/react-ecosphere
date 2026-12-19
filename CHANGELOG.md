@@ -3,6 +3,26 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.11.0 — 2026-12-20
+
+The components and stylesheet of [vue-ecosphere 1.11.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.11.0):
+an account menu for the app shell, and a sidebar whose nav scrolls.
+
+### Added
+
+- **`EcoAccountMenu`**, the signed-in user's control for `EcoAppShell`'s `user` prop: one compact
+  row (small avatar, name over a muted detail, a trailing chevron) that opens an `EcoMenu` of
+  `items`, headed by the name and detail or the `head` prop. Props: `name`, `detail`, `src`,
+  `initials` (the first letters of the first two words of `name` by default), `items`, `label`
+  (`Account, <name>` by default), `onSelect(value)`. Same markup and classes as vue-ecosphere; in the
+  rail only the avatar shows.
+- Tests: the component and parity cases for it.
+
+### Fixed
+
+- From the stylesheet: only the app shell's sidebar nav scrolls, so the brand and the foot (the
+  account and the rail button) stay reachable when the navigation is taller than the window.
+
 ## 1.10.1 — 2026-12-20
 
 The stylesheet of [vue-ecosphere 1.10.1](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.10.1).

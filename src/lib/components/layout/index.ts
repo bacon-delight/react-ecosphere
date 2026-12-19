@@ -3,6 +3,8 @@ export { EcoAppShell } from "./EcoAppShell";
 export type { EcoAppShellProps } from "./EcoAppShell";
 export { EcoNavItem } from "./EcoNavItem";
 export type { EcoNavItemProps } from "./EcoNavItem";
+export { EcoAccountMenu } from "./EcoAccountMenu";
+export type { EcoAccountMenuProps } from "./EcoAccountMenu";
 export { EcoNavSection } from "./EcoNavSection";
 export type { EcoNavSectionProps } from "./EcoNavSection";
 export { EcoMasthead } from "./EcoMasthead";

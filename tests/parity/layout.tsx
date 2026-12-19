@@ -1,6 +1,12 @@
 import { h } from "vue";
 import type { ParityCase } from "./types";
 
+const accountMenuItems = [
+	{ label: "Profile", value: "profile", icon: "user-line" },
+	{ type: "separator" as const },
+	{ label: "Sign out", value: "signout", icon: "logout-box-r-line", danger: true },
+];
+
 const messages = [
 	{ day: "Today" },
 	{ text: "Hey, are the bus passes ready?", time: "9:41 AM" },
@@ -81,6 +87,11 @@ export default [
 	},
 	{ name: "no topbar, no user: rail button alone", component: "EcoAppShell", props: { topbarStyle: "none" } },
 
+	{ name: "name and detail", component: "EcoAccountMenu", props: { name: "Alex Jordan", detail: "Owner", items: accountMenuItems } },
+	{ name: "name only", component: "EcoAccountMenu", props: { name: "alex jordan smith", items: accountMenuItems } },
+	{ name: "initials, photo and label", component: "EcoAccountMenu", props: { name: "Alex Jordan", detail: "alex@example.com", initials: "XY", label: "Your account", items: accountMenuItems } },
+	{ name: "client: photo", component: "EcoAccountMenu", mode: "client", props: { name: "Alex Jordan", src: "/a.png", items: accountMenuItems } },
+	{ name: "head slot", component: "EcoAccountMenu", props: { name: "Alex Jordan", items: accountMenuItems }, vueSlots: { head: () => h("p", { class: "mine" }, "Signed in") }, react: { head: <p className="mine">Signed in</p> } },
 	{ name: "active with icon and count", component: "EcoNavItem", props: { label: "Requests", icon: "mail-line", href: "/requests", active: true, count: 4 } },
 	{ name: "inactive, string count", component: "EcoNavItem", props: { label: "Search", href: "/search", count: "12" } },
 	{ name: "empty count is hidden", component: "EcoNavItem", props: { label: "Search", href: "/search", count: "" } },
