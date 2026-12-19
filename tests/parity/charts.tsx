@@ -188,6 +188,7 @@ export default [
 	{ name: "top 5 of 7", component: "EcoBarList", props: { items: productLines, limit: 5, noun: "product lines" } },
 	{ name: "top 5 of 7, expanded", component: "EcoBarList", props: { items: productLines, limit: 5, noun: "product lines", expanded: true } },
 	{ name: "links, title, signed, shared scale, no share", component: "EcoBarList", props: { title: "Decreases", items: [{ name: "Pour-over kettles", href: "#kettles", detail: "$634K to $510K", value: -124, display: "−$124K" }], showShare: false, scaleMax: 182 } },
+	{ name: "to without a router: a string is a plain link, an object is text, href wins", component: "EcoBarList", props: { items: [{ name: "North", to: "/regions/north", value: 2.1 }, { name: "South", to: { name: "region", params: { id: "south" } }, value: 1.31 }, { name: "East", href: "#east", to: "/regions/east", value: 0.86 }, { name: "West", value: 0.55 }] } },
 	{ name: "computed shares and formats", component: "EcoBarList", props: { items: [{ name: "A", value: 30 }, { name: "B", value: 10, share: 12.345 }, { name: "C", value: 0 }], total: 80, valueFormat: (v: number) => `${v} u` } },
 	{ name: "limit not reached", component: "EcoBarList", props: { items: productLines.slice(0, 2), limit: 5 } },
 	{ name: "empty", component: "EcoBarList", props: { items: [], title: "Channels", emptyText: "No sales recorded for this store in May." } },

@@ -24,6 +24,17 @@ describe("select menu width", () => {
 	});
 });
 
+describe("task row title", () => {
+	it("shrinks and wraps in a narrow column, so the actions stay clear of it (vue-ecosphere 1.8.0)", () => {
+		const title = rule(".taskrow__t");
+		expect(title).toContain("flex:0 1 auto");
+		expect(title).toContain("min-width:0");
+		expect(title).toContain("overflow-wrap:anywhere");
+		expect(rule(".taskrow__b")).toContain("min-width:0");
+		expect(rule(".taskrow__act")).toContain("flex:0 0 auto");
+	});
+});
+
 describe("rows: the title button covers the row", () => {
 	it("stretches the button over the row, keeps the other controls above it, and rings the row", () => {
 		expect(rule("button.rowitem__n::after")).toContain("position:absolute;inset:0");

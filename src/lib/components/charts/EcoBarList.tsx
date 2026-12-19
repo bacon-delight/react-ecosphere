@@ -1,7 +1,8 @@
-import type { HTMLAttributes } from "react";
+import type { ElementType, HTMLAttributes } from "react";
 import { cx } from "../../internal/cx";
 import { useControllableState } from "../../internal/useControllableState";
 import { useEcoId } from "../../hooks/useEcoId";
+import { linkTarget, plainHref } from "../../internal/link";
 import type { BarListItem, ChartFormat } from "./types";
 import { defaultFormat } from "./utils";
 
@@ -27,6 +28,11 @@ export interface EcoBarListProps extends Omit<HTMLAttributes<HTMLDivElement>, "t
 	expanded?: boolean;
 	defaultExpanded?: boolean;
 	onExpandedChange?: (expanded: boolean) => void;
+	/**
+	 * The link component for items with a `to` (react-router's `Link`); such an item's name renders
+	 * it with its `to`. Without `as`, a string `to` becomes the anchor's `href`.
+	 */
+	as?: ElementType;
 }
 
 const trim = (n: number) => String(Number(n.toFixed(1)));
@@ -36,7 +42,8 @@ const trim = (n: number) => String(Number(n.toFixed(1)));
  * and Meter's bar scaled to the largest item. A real `ol`, because the order is the ranking.
  * `limit` shows the top N with a "Show all" disclosure; `scaleMax` scales two related groups
  * (increases and decreases) to one largest absolute change. Bars are `aria-hidden`: the value and
- * the share are always in the row as text.
+ * the share are always in the row as text. An item's `href` makes its name a link; with `as` (your
+ * router's link component) an item's `to` renders through it.
  */
 export function EcoBarList({
 	items,
@@ -51,11 +58,14 @@ export function EcoBarList({
 	expanded: expandedProp,
 	defaultExpanded = false,
 	onExpandedChange,
+	as,
 	className,
 	...rest
 }: EcoBarListProps) {
 	const [expanded, setExpanded] = useControllableState(expandedProp, defaultExpanded, onExpandedChange);
 	const listId = useEcoId("barlist");
+	/** Router link component for items with a `to`. */
+	const Link: ElementType | undefined = as;
 	const fmt = valueFormat ?? defaultFormat;
 	const sum = total ?? items.reduce((t, it) => t + Math.max(0, it.value), 0);
 	const largest = scaleMax ?? Math.max(0, ...items.map((it) => Math.abs(it.value)));
@@ -73,6 +83,8 @@ export function EcoBarList({
 			key: `${i}-${it.name}`,
 			display: it.display ?? fmt(it.value),
 			share,
+			/** Plain href: `href`, or a string `to` (without `as`). */
+			link: plainHref(it.href, it.to),
 			width: `${trim(Math.min(100, width))}%`,
 			hidden: limit !== undefined && !expanded && i >= limit,
 		};
@@ -91,8 +103,12 @@ export function EcoBarList({
 						{rows.map((r) => (
 							<li key={r.key} className="barlist__row" hidden={r.hidden}>
 								<span className="barlist__b">
-									{r.href ? (
-										<a className="barlist__n" href={r.href}>
+									{Link && r.to != null ? (
+										<Link className="barlist__n" {...linkTarget(Link, undefined, r.to)}>
+											{r.name}
+										</Link>
+									) : r.link ? (
+										<a className="barlist__n" href={r.link}>
 											{r.name}
 										</a>
 									) : (
