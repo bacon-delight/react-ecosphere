@@ -3,7 +3,7 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
-## Unreleased
+## 1.9.0 — 2026-12-19
 
 The components and stylesheet of [vue-ecosphere 1.9.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.9.0):
 a card subtitle, and card, empty state, table, list row and area chart fixes.
