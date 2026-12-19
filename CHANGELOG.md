@@ -3,6 +3,18 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.9.1 — 2026-12-19
+
+The stylesheet of [vue-ecosphere 1.9.1](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.9.1).
+
+### Fixed
+
+- **A table cell's name wraps.** A long name (`table__t`) in a `table--nowrap` table, such as
+  "Bright Futures Montessori & Kindergarten Trust" in a nine-column table, forced its column wide
+  and pushed the table into sideways scroll at 1440px. `table__t` is now `white-space:normal`, as
+  the secondary line already was. A table that fits is unchanged; figures, headers and other cells
+  stay on one line.
+
 ## 1.9.0 — 2026-12-19
 
 The components and stylesheet of [vue-ecosphere 1.9.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.9.0):

@@ -52,8 +52,9 @@ describe("card hierarchy (vue-ecosphere 1.9.0)", () => {
 		expect(rule(".card__body .empty__t,.dtable .empty__t")).toContain("font-size:18px");
 	});
 
-	it("wraps a table cell's secondary line", () => {
+	it("wraps a table cell's name and secondary line", () => {
 		expect(rule(".table__s")).toContain("white-space:normal");
+		expect(rule(".table__t")).toContain("white-space:normal");
 	});
 
 	it("gives a list of rows in a narrow container the narrow layouts", () => {
