@@ -3,6 +3,17 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.10.1 — 2026-12-20
+
+The stylesheet of [vue-ecosphere 1.10.1](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.10.1).
+
+### Fixed
+
+- **A donut with one slice at 100% shows no divider lines.** `donutPath` drew a full ring as two
+  half rings, whose radial edges at 12 and 6 o'clock took the slice's stroke. A full ring is now one
+  path of two whole circles (outer clockwise, inner counter-clockwise) with no radial edge, as in
+  vue-ecosphere. Partial slices are unchanged. Tests: the path, the component and a parity case.
+
 ## 1.10.0 — 2026-12-20
 
 The components and stylesheet of [vue-ecosphere 1.10.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.10.0):

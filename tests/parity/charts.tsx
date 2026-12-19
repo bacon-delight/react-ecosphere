@@ -206,6 +206,7 @@ export default [
 
 	/* DonutChart */
 	{ name: "with a total", component: "EcoDonutChart", props: { data: slices, centerLabel: "Requests", title: "Requests by outcome", subtitle: "August", ariaLabel: "Share of requests by outcome" } },
+	{ name: "single slice at 100%", component: "EcoDonutChart", props: { data: [{ label: "Active", value: 1 }], centerLabel: "Tenants", title: "Tenants by status" } },
 	{ name: "one ratio", component: "EcoDonutChart", props: { data: [{ label: "Used", value: 360 }, { label: "Remaining", value: 140, slot: "rest" }], total: "72%", centerLabel: "of 500", legendValue: "value", size: 200, title: "Plan usage" } },
 	{ name: "numeric total, formatted", component: "EcoDonutChart", props: { data: slices.slice(0, 2), total: 1234.5, valueFormat: (v: number) => `${v}!`, sort: false } },
 	{ name: "one slice: a full ring", component: "EcoDonutChart", props: { data: [{ label: "All", value: 4 }] } },
