@@ -3,7 +3,7 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
-## Unreleased
+## 1.8.0 — 2026-12-19
 
 The components and stylesheet of [vue-ecosphere 1.8.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.8.0):
 bar list rows that route, and task row titles that wrap.
