@@ -26,8 +26,10 @@ export interface EcoCardProps extends Omit<HTMLAttributes<HTMLElement>, "title">
 	head?: ReactNode;
 	/** Controls on the right of the head: a link, a range picker, icon buttons. */
 	actions?: ReactNode;
-	/** After the body, edge to edge. */
+	/** After the body, in `card__foot`: inset like the body, children in a row (a button or link). */
 	footer?: ReactNode;
+	/** Run the `footer` edge to edge, with no padding, for a bar that brings its own (`EcoPagination form="bar"`). */
+	flushFooter?: boolean;
 	/** The body (`card__body`). */
 	children?: ReactNode;
 }
@@ -35,8 +37,9 @@ export interface EcoCardProps extends Omit<HTMLAttributes<HTMLElement>, "title">
 /**
  * Card — the resting surface: `--el-rest` and nothing more, and it does not lift on hover.
  * An optional head carries an eyebrow, a card title and a muted one-line subtitle on the left and
- * controls on the right (`actions`); the body holds the content. `footer` sits after the body,
- * edge to edge. Keep the eyebrow to a short label: a sentence about the card is its subtitle.
+ * controls on the right (`actions`); the body holds the content. `footer` sits after the body in
+ * `card__foot`, inset like the body (a button or link there is padded, laid out in a row).
+ * `flushFooter` drops that padding for a bar that brings its own (a pager bar). Keep the eyebrow to a short label: a sentence about the card is its subtitle.
  */
 export function EcoCard({
 	eyebrow,
@@ -50,6 +53,7 @@ export function EcoCard({
 	head,
 	actions,
 	footer,
+	flushFooter = false,
 	className,
 	children,
 	...rest
@@ -82,7 +86,7 @@ export function EcoCard({
 			<div className="card__body" style={flush ? { ...bodyStyle, padding: 0 } : bodyStyle}>
 				{children}
 			</div>
-			{footer}
+			{footer != null && footer !== false && <div className={cx("card__foot", { "card__foot--flush": flushFooter })}>{footer}</div>}
 		</Tag>
 	);
 }
