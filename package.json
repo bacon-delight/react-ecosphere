@@ -71,6 +71,6 @@
 		"vite-plugin-dts": "^5.1.2",
 		"vitest": "^5.1.2",
 		"vue": "^3.5.47",
-		"vue-ecosphere": "1.6.0"
+		"vue-ecosphere": "1.7.0"
 	}
 }
