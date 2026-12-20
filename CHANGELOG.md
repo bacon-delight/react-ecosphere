@@ -3,6 +3,32 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.12.3 — 2026-12-20
+
+The stylesheet of [vue-ecosphere 1.12.3](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.12.3)
+(and of 1.12.1 and 1.12.2 before it), and vue-ecosphere 1.12.2's `useFillHeight` fix. No markup or
+props change.
+
+### Fixed
+
+- **A card, table or data table that does not fill keeps its own height.** `useFillHeight` took
+  `height` and `min-height` off its element every time it fitted, fill or not, so an inline style on
+  an `EcoCard` (`style={{ minHeight: 240 }}`) was wiped on mount. It now remembers the element,
+  property and inline value it replaced, only ever removes the height it set itself, and puts back
+  the value it replaced when `fill` goes off.
+- **A card rendered through a component keeps working with `fill`.** With `tag={Link}` the card's
+  ref is whatever the component hands it: a forwarded ref gives the anchor, which fills; a ref with
+  no element behind it (a class component's instance, or no ref at all) is left alone.
+- From the stylesheet (1.12.1): a card's head actions stay together at the right and the title is
+  centred on them (also `EcoStat`'s head); a table under text in a card body keeps the body's 16px
+  gap; `EcoSegmented` never stretches (`width:fit-content`).
+- From the stylesheet (1.12.3): a squeezed table no longer breaks a short name word by word.
+  `.table__t` and `.table__s` keep a measure of their own (`width:max-content`, `max-width` 12em
+  and 14em, `overflow-wrap:anywhere`), so a short name stays on one line and only longer text
+  wraps. `.table__t` is now an `inline-block`; a link name (`link table__t`) stays `inline-flex`.
+- Tests: the two vue-ecosphere 1.12.2 fill-height cases (a card whose tag is a component, a card's
+  own height), and stylesheet checks for the 1.12.1 and 1.12.3 rules.
+
 ## 1.12.0 — 2026-12-20
 
 The components and stylesheet of [vue-ecosphere 1.12.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.12.0):

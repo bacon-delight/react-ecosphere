@@ -12,9 +12,17 @@ export type EcoFillTarget = RefObject<HTMLElement | null> | HTMLElement | null |
 
 const MIN_HEIGHT = 320;
 
-function resolve(target: EcoFillTarget): HTMLElement | null | undefined {
-	return target && "current" in target ? target.current : target;
+/**
+ * The element behind `target`. A card rendered through a component (`tag={Link}`) gets whatever
+ * that component hands its ref to: an element, an instance, or nothing. Only an element can be
+ * measured and sized; anything else is left alone.
+ */
+function resolve(target: EcoFillTarget): HTMLElement | null {
+	const node: unknown = target && "current" in target ? target.current : target;
+	return node && (node as Node).nodeType === 1 && (node as HTMLElement).style ? (node as HTMLElement) : null;
 }
+
+type FillProp = "height" | "min-height";
 
 /** The element whose scrolling shows `el`: the nearest scrolling ancestor, or the page. */
 function scrollerOf(el: HTMLElement): HTMLElement {
@@ -40,6 +48,8 @@ function contentBottom(sc: HTMLElement): number {
  * Stretch `target` down to the bottom of the window, so a page that only shows a table (or a card)
  * has no empty band under it. Whatever follows it on the page (the page's own bottom spacing, a
  * footer) keeps its room. Re-fits when the window resizes and when the content above it changes.
+ * Only the height this sets is ever taken off again: an element that does not fill keeps its own
+ * `height` and `min-height`, and gets back the inline value this replaced when the mode turns off.
  *
  * The hook behind the `fill` prop of EcoDataTable (`"height"`), EcoTable and EcoCard (`"min"`).
  * Returns `fit`, to re-fit by hand after a change it cannot see.
@@ -53,14 +63,26 @@ export function useFillHeight(target: EcoFillTarget, mode: EcoFillMode): { fit: 
 		mode: false as EcoFillMode,
 		frame: 0,
 		observer: undefined as ResizeObserver | undefined,
+		/** The element and property this last set, with the inline value it had before. */
+		set: undefined as { el: HTMLElement; prop: FillProp; before: string } | undefined,
 	});
 
 	const fit = useCallback(() => {
+		if (typeof document === "undefined") return;
+		const st = s.current;
+		// Take off only what this set, and put back what it replaced.
+		if (st.set) {
+			const { el: was, prop, before } = st.set;
+			if (before) was.style.setProperty(prop, before);
+			else was.style.removeProperty(prop);
+			st.set = undefined;
+		}
 		const el = resolve(latest.current.target);
-		// Only an element can be measured and sized (a component `tag` may hand over something else).
-		if (!el?.style || typeof document === "undefined") return;
-		el.style.removeProperty("min-height");
-		el.style.removeProperty("height");
+		if (!el) return;
+		const apply = (prop: FillProp, value: string) => {
+			st.set = { el, prop, before: el.style.getPropertyValue(prop) };
+			el.style.setProperty(prop, value);
+		};
 		const how = latest.current.mode;
 		if (!how) return;
 		const sc = scrollerOf(el);
@@ -72,8 +94,8 @@ export function useFillHeight(target: EcoFillTarget, mode: EcoFillMode): { fit: 
 		const top = r.top - viewTop + scrolled;
 		const trailing = Math.max(0, contentBottom(sc) - r.bottom);
 		const want = Math.floor(viewHeight - top - trailing);
-		if (how === "height") el.style.height = `${Math.max(MIN_HEIGHT, want)}px`;
-		else if (want > r.height) el.style.minHeight = `${want}px`;
+		if (how === "height") apply("height", `${Math.max(MIN_HEIGHT, want)}px`);
+		else if (want > r.height) apply("min-height", `${want}px`);
 	}, []);
 
 	const later = useCallback(() => {
