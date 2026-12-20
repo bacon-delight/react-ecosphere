@@ -187,3 +187,16 @@ describe("target sizes (WCAG 2.5.8)", () => {
 		expect(px(box, "height") - 2 * border + 2 * reach, "height").toBeGreaterThanOrEqual(24);
 	});
 });
+
+describe("flush card (vue-ecosphere 1.13.0, 1.13.1)", () => {
+	it("gives content straight inside a flush body the card's frame and a gap under the head", () => {
+		// EcoCard flush renders card__body--flush; a table inside drops its own border and radius.
+		expect(css).toContain(".card__body--flush{padding:0}");
+		expect(css).toContain(".card__head:has(+ .card__body--flush){padding-bottom:16px}");
+		expect(css).toContain(".card__body--flush > :is(.tablewrap,.dtable,.taskrows){border:0;");
+	});
+
+	it("insets a timetable legend inside a flush card", () => {
+		expect(css).toContain(".card__body--flush .ttwrap + .legend{margin-top:0;padding:0 16px 16px}");
+	});
+});

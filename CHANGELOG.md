@@ -3,9 +3,11 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
-## 1.13.0 — 2026-12-20
+## 1.13.1 — 2026-12-20
 
-The stylesheet, markup and props of [vue-ecosphere 1.13.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.13.0).
+The stylesheet, markup and props of [vue-ecosphere 1.13.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.13.0)
+and [1.13.1](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.13.1). (No react-ecosphere 1.13.0 was published:
+this release carries both.)
 
 ### Fixed
 
@@ -16,7 +18,8 @@ The stylesheet, markup and props of [vue-ecosphere 1.13.0](https://github.com/ba
   - a table, data table or task list straight inside drops its own border and radius, and sits
     under a hairline;
   - the head keeps a 16px gap above it;
-  - a plain table's columns line up with the head.
+  - a plain table's columns line up with the head;
+  - (1.13.1) a timetable's legend inside a flush card keeps the grid's 16px inset.
 - **A dialog's header separates from a scrolled body.** `dlg__h` takes `is-scrolled` once
   `dlg__body` is scrolled, and the flag resets when the dialog reopens.
   ([vue-ecosphere#58](https://github.com/bacon-delight/vue-ecosphere/issues/58))
@@ -33,7 +36,8 @@ The stylesheet, markup and props of [vue-ecosphere 1.13.0](https://github.com/ba
 
 - `EcoCard flush` no longer writes an inline `padding: 0`; a `bodyStyle` is passed through as is.
 - Tests: parity cases for the range error, `rangeError`, `clamp` and caller error; NumberField and
-  Dialog behaviour tests ported from vue-ecosphere; the flush card asserts the class.
+  Dialog behaviour tests ported from vue-ecosphere; the flush card asserts the class; stylesheet
+  checks for the flush-card and legend rules.
 
 ## 1.12.3 — 2026-12-20
 
