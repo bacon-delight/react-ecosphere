@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
-import { useRef, useState } from "react";
+import { Component, forwardRef, useRef, useState, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { floatPanel } from "../src/lib/internal/overlay";
 import { scrollIntoList } from "../src/lib/internal/forms-popover";
 import { EcoCard, EcoDataTable, EcoDialog, EcoSelect, EcoTable, useFillHeight, type EcoFillMode } from "../src/lib";
@@ -245,6 +245,59 @@ describe("a table that fills the page", () => {
 		tb.unmount();
 		const c = render(<EcoCard title="Logs" fill />);
 		expect(c.container.querySelector(".card")!.classList.contains("card--fill")).toBe(true);
+	});
+
+	/** Stands in for a router's link component: renders an anchor and hands its ref on to it. */
+	const LinkStub = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }>(function RouterLink({ to, ...rest }, ref) {
+		return <a ref={ref} href={to} {...rest} />;
+	});
+	/** A link whose ref is its own instance, not an element: a component that does not forward the ref. */
+	class InstanceLink extends Component<{ to: string; children?: ReactNode; className?: string }> {
+		render() {
+			return (
+				<a href={this.props.to} className={this.props.className}>
+					{this.props.children}
+				</a>
+			);
+		}
+	}
+
+	it("works on a card whose tag is a component (tag={RouterLink})", () => {
+		viewport(1200, 800);
+		const plain = render(<EcoCard title="Campus" tag={LinkStub} {...{ to: "/products/campus" }} />);
+		expect(plain.container.querySelector("a.card")!.getAttribute("href")).toBe("/products/campus");
+		plain.unmount();
+
+		const filled = render(<EcoCard title="Campus" tag={LinkStub} fill {...{ to: "/products/campus" }} />);
+		const a = filled.container.querySelector<HTMLElement>("a.card")!;
+		page(a, 200, 100, 64);
+		resize();
+		expect(a.style.minHeight).toBe("536px");
+		filled.unmount();
+
+		// A ref with no element behind it (a component instance) is left alone, and nothing throws.
+		const noRef = render(<EcoCard title="Campus" tag={InstanceLink} fill {...{ to: "/products/campus" }} />);
+		const b = noRef.container.querySelector<HTMLElement>("a.card")!;
+		page(b, 200, 100, 64);
+		resize();
+		expect(b.style.minHeight).toBe("");
+	});
+
+	it("leaves a card's own height alone unless it fills, and gives it back when fill goes off", () => {
+		viewport(1200, 800);
+		const own = render(<EcoCard title="Plan" style={{ minHeight: 240, height: "50%" }} />);
+		const card = own.container.querySelector<HTMLElement>(".card")!;
+		expect(card.style.minHeight).toBe("240px");
+		expect(card.style.height).toBe("50%");
+		own.unmount();
+
+		const w = render(<EcoCard title="Logs" fill style={{ minHeight: 240 }} />);
+		const filled = w.container.querySelector<HTMLElement>(".card")!;
+		page(filled, 200, 100, 64);
+		resize();
+		expect(filled.style.minHeight).toBe("536px");
+		w.rerender(<EcoCard title="Logs" style={{ minHeight: 240 }} />);
+		expect(filled.style.minHeight).toBe("240px");
 	});
 
 	it("gives a filling DataTable the height down to the bottom of the window, and lets go without fill", () => {

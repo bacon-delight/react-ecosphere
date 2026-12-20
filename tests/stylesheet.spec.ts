@@ -67,6 +67,36 @@ describe("card hierarchy (vue-ecosphere 1.9.0)", () => {
 	});
 });
 
+describe("card head and table measure (vue-ecosphere 1.12.1, 1.12.3)", () => {
+	it("keeps every head action together at the right, centred on the title", () => {
+		// space-between put a second action in the middle of the head; the title block now takes the free space.
+		expect(css).toMatch(/\.card__head\{display:flex;align-items:center;justify-content:flex-start;gap:12px;/);
+		expect(rule(".card__head > :first-child")).toBe("margin-right:auto;min-width:0");
+	});
+
+	it("keeps the body's gap between text and a table under it in a card", () => {
+		expect(css).toContain(".card__body > * + :is(.tablewrap,.dtable){margin-top:16px}");
+	});
+
+	it("never stretches a segmented control", () => {
+		expect(rule(".seg")).toContain("width:fit-content");
+		expect(rule(".seg")).toContain("max-width:100%");
+	});
+
+	it("gives a cell's name and secondary line a measure, so a squeezed table never breaks a short name word by word", () => {
+		for (const [sel, cap] of [
+			[".table__t", "12em"],
+			[".table__s", "14em"],
+		]) {
+			expect(rule(sel)).toContain("width:max-content");
+			expect(rule(sel)).toContain(`max-width:${cap}`);
+			expect(rule(sel)).toContain("overflow-wrap:anywhere");
+		}
+		expect(rule(".table__t")).toContain("display:inline-block");
+		expect(rule(".link.table__t")).toBe("display:inline-flex");
+	});
+});
+
 describe("rows: the title button covers the row", () => {
 	it("stretches the button over the row, keeps the other controls above it, and rings the row", () => {
 		expect(rule("button.rowitem__n::after")).toContain("position:absolute;inset:0");
