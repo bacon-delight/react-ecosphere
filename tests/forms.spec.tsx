@@ -908,9 +908,9 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect($("input").getAttribute("inputmode")).toBe("decimal");
 	});
 
-	it("pulls a typed figure back into min/max when the field is left", () => {
+	it("with clamp, pulls a typed figure back into min/max when the field is left", () => {
 		const blurs: string[] = [];
-		const h = withModel<number | null>(10, (v, set) => <EcoNumberField value={v} onChange={set} min={1} max={40} onBlur={() => blurs.push("blur")} />);
+		const h = withModel<number | null>(10, (v, set) => <EcoNumberField value={v} onChange={set} min={1} max={40} clamp onBlur={() => blurs.push("blur")} />);
 		const input = $<HTMLInputElement>("input");
 		fireEvent.change(input, { target: { value: "400" } });
 		expect(h.value).toBe(400); // not while typing
@@ -930,6 +930,44 @@ describe("EcoSearchField / EcoNumberField", () => {
 		expect(input.value).toBe("");
 		// The app's own blur handler still runs.
 		expect(blurs).toHaveLength(4);
+	});
+
+	it("flags a figure outside min/max instead of changing it", () => {
+		const h = withModel<number | null>(10, (v, set) => <EcoNumberField value={v} onChange={set} min={0} max={50} label="Marks" hint="0–50" />);
+		const input = $<HTMLInputElement>("input");
+		// Above a non-negative max is wrong at once: more digits never bring it back.
+		fireEvent.focus(input);
+		fireEvent.change(input, { target: { value: "55" } });
+		expect(h.value).toBe(55);
+		expect(input.getAttribute("aria-invalid")).toBe("true");
+		expect(document.body.textContent).toContain("Enter a number from 0 to 50.");
+		fireEvent.blur(input);
+		expect(h.value).toBe(55); // never silently becomes 50
+		expect(input.value).toBe("55");
+		const described = input.getAttribute("aria-describedby")!.split(" ")[0];
+		expect(document.getElementById(described)!.textContent).toBe("Enter a number from 0 to 50.");
+		fireEvent.focus(input);
+		fireEvent.change(input, { target: { value: "42" } });
+		fireEvent.blur(input);
+		expect(input.getAttribute("aria-invalid")).toBeNull();
+		expect(document.body.textContent).toContain("0–50");
+	});
+
+	it("judges below min only once the field is left, and takes a custom range error", () => {
+		withModel<number | null>(null, (v, set) => <EcoNumberField value={v} onChange={set} min={10} rangeError="At least 10 seats." />);
+		const input = $<HTMLInputElement>("input");
+		fireEvent.focus(input);
+		fireEvent.change(input, { target: { value: "1" } }); // on the way to "12"
+		expect(input.getAttribute("aria-invalid")).toBeNull();
+		fireEvent.blur(input);
+		expect(input.getAttribute("aria-invalid")).toBe("true");
+		expect(document.body.textContent).toContain("At least 10 seats.");
+	});
+
+	it("lets the caller's own error win over the range error", () => {
+		withModel<number | null>(99, (v, set) => <EcoNumberField value={v} onChange={set} max={50} error="Marks are locked." />);
+		expect(document.body.textContent).toContain("Marks are locked.");
+		expect(document.body.textContent).not.toContain("Enter 50 or less.");
 	});
 
 	it("leaves a typed figure alone on blur without bounds", () => {

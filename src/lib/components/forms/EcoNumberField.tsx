@@ -18,6 +18,10 @@ export interface EcoNumberFieldProps
 	unit?: string;
 	increaseLabel?: string;
 	decreaseLabel?: string;
+	/** Pull a typed figure outside `min`/`max` back to the nearest bound on blur, instead of flagging it. */
+	clamp?: boolean;
+	/** Error shown while the figure is outside `min`/`max`. Defaults to a sentence naming the range. */
+	rangeError?: string;
 	/** The number, or `null` while empty (controlled; v-model). */
 	value?: number | null;
 	/** Initial number when uncontrolled. */
@@ -41,8 +45,11 @@ function parse(s: string): number | null {
  * fractional; pass `inputMode` to choose), never `type="number"`. While the box holds text that is
  * not a number the value is `null` and the input is `aria-invalid`, so a form never saves a value
  * the box does not show. Use the steppers only where a person nudges the value; they disable at
- * the end of the range. A typed figure outside `min`/`max` is pulled back to the nearest bound when
- * the field is left. Say the range in the hint so the limit is known before the field refuses it.
+ * the end of the range. A typed figure outside `min`/`max` is kept as typed and flagged: the input is
+ * `aria-invalid` and the field shows a range error (`rangeError`, or a generated "Enter a number from
+ * 0 to 50."), so a typo is never silently turned into a different, valid-looking figure. The value
+ * still holds the typed figure; check the range before saving. Set `clamp` to pull a typed figure
+ * back to the nearest bound on blur instead. Say the range in the hint so the limit is known up front.
  */
 export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(function EcoNumberField(
 	{
@@ -62,6 +69,8 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 		unit,
 		increaseLabel = "Increase",
 		decreaseLabel = "Decrease",
+		clamp: clampOnBlur = false,
+		rangeError,
 		value,
 		defaultValue = null,
 		onChange,
@@ -69,6 +78,7 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 		style,
 		onKeyDown,
 		onBlur,
+		onFocus,
 		inputMode: inputModeProp,
 		"aria-describedby": ariaDescribedby,
 		...rest
@@ -93,7 +103,22 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 		const t = clean(text);
 		return t !== "" && !/^-?\.?$/.test(t) && parse(t) == null;
 	})();
-	const isInvalid = invalid || !!error || unparsable;
+	/* Out of range, judged once the person leaves the field ("1" on the way to "12" may sit below min),
+	 * or at once above a non-negative max, which more digits can never bring back. */
+	const [focused, setFocused] = useState(false);
+	const outOfRange = (() => {
+		if (model == null || clampOnBlur) return false;
+		const below = min != null && model < min;
+		const above = max != null && model > max;
+		if (focused) return above && max! >= 0;
+		return below || above;
+	})();
+	const rangeText =
+		rangeError ??
+		(min != null && max != null ? `Enter a number from ${min} to ${max}.` : min != null ? `Enter ${min} or more.` : `Enter ${max} or less.`);
+	/* The caller's own error wins; otherwise the range error takes the hint's line. */
+	const shownError = error || (outOfRange ? rangeText : undefined);
+	const isInvalid = invalid || !!shownError || unparsable;
 
 	const decimals = (String(step).split(".")[1] ?? "").length;
 	/** Touch keypad: the numeric pad has no decimal point, so a fractional step needs `decimal`. */
@@ -120,10 +145,11 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 		setText(String(next));
 	}
 
-	// Typing is left alone mid-entry ("1" on the way to "12" may sit below min); the bound applies
-	// once the person leaves the field, the way the steppers already respect it.
+	// Typing is left alone mid-entry ("1" on the way to "12" may sit below min). With `clamp`, the
+	// bound applies once the person leaves the field; otherwise the figure stays and is flagged.
 	function leave() {
-		if (model == null) return;
+		setFocused(false);
+		if (!clampOnBlur || model == null) return;
 		const next = clamp(model);
 		if (next === model) return;
 		setModel(next);
@@ -160,9 +186,13 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 			disabled={disabled}
 			style={pad}
 			aria-invalid={isInvalid ? "true" : undefined}
-			aria-describedby={describedBy(error || hint ? describedId : undefined, ariaDescribedby)}
+			aria-describedby={describedBy(shownError || hint ? describedId : undefined, ariaDescribedby)}
 			onChange={(e) => onInput(e.target.value)}
 			onKeyDown={onKey}
+			onFocus={(e) => {
+				onFocus?.(e);
+				setFocused(true);
+			}}
 			onBlur={(e) => {
 				onBlur?.(e);
 				leave();
@@ -171,7 +201,7 @@ export const EcoNumberField = forwardRef<HTMLInputElement, EcoNumberFieldProps>(
 	);
 
 	return (
-		<EcoField className={className} style={style} label={label} required={required} hint={hint} error={error} first={first} htmlFor={inputId} describedId={describedId}>
+		<EcoField className={className} style={style} label={label} required={required} hint={hint} error={shownError} first={first} htmlFor={inputId} describedId={describedId}>
 			{wrapped ? (
 				<span className="stepper">
 					{input}
