@@ -131,6 +131,10 @@ export default [
 	/* ── EcoNumberField ── */
 	{ name: "plain", component: "EcoNumberField", props: { label: "Seats", placeholder: "0" } },
 	{ name: "stepper and unit, at max", component: "EcoNumberField", props: { label: "Timeout", min: 5, max: 300, stepper: true, unit: "sec", hint: "5 to 300 seconds." }, vue: { modelValue: 300 }, react: { value: 300 } },
+	{ name: "above max: flagged with the range error", component: "EcoNumberField", props: { label: "Marks", min: 0, max: 50, hint: "Out of 50." }, vue: { modelValue: 55 }, react: { value: 55 } },
+	{ name: "below min: custom rangeError", component: "EcoNumberField", props: { label: "Seats", min: 1, rangeError: "At least one seat." }, vue: { modelValue: 0 }, react: { value: 0 } },
+	{ name: "above max with clamp: not flagged", component: "EcoNumberField", props: { label: "Marks", max: 50, clamp: true }, vue: { modelValue: 55 }, react: { value: 55 } },
+	{ name: "out of range: caller error wins", component: "EcoNumberField", props: { label: "Marks", max: 50, error: "Marks are locked." }, vue: { modelValue: 55 }, react: { value: 55 } },
 	{ name: "fractional step: decimal keypad", component: "EcoNumberField", props: { label: "Hours", step: 0.5, stepper: true }, vue: { modelValue: 2.5 }, react: { value: 2.5 } },
 	{ name: "unit only", component: "EcoNumberField", props: { label: "Weight", unit: "kg" }, vue: { modelValue: 12.5 }, react: { value: 12.5 } },
 	{ name: "stepper only, at min, error", component: "EcoNumberField", props: { label: "Copies", min: 1, stepper: true, error: "At least one copy.", increaseLabel: "More", decreaseLabel: "Fewer" }, vue: { modelValue: 1 }, react: { defaultValue: 1 } },

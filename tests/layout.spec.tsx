@@ -255,7 +255,8 @@ describe("EcoCard", () => {
 			</EcoCard>,
 		);
 		expect(container.querySelector(".card__head > h3.card-title")?.textContent).toBe("Upcoming");
-		expect(container.querySelector<HTMLElement>(".card__body")!.style.padding).toBe("0px");
+		expect(container.querySelector<HTMLElement>(".card__body")!.classList).toContain("card__body--flush");
+		expect(container.querySelector<HTMLElement>(".card__body")!.getAttribute("style")).toBeNull();
 	});
 
 	it("renders a subtitle under the title, in the head's text block (vue-ecosphere 1.9.0)", () => {

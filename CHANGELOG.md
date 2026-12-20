@@ -3,6 +3,38 @@
 react-ecosphere follows vue-ecosphere's major.minor: the same components, props and markup.
 Patch releases are independent.
 
+## 1.13.0 — 2026-12-20
+
+The stylesheet, markup and props of [vue-ecosphere 1.13.0](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.13.0).
+
+### Fixed
+
+- **A table in a flush card has one frame and room under the head**
+  ([vue-ecosphere#60](https://github.com/bacon-delight/vue-ecosphere/issues/60)). `EcoCard flush`
+  renders `card__body--flush` on the body (was `style={{ padding: 0 }}`), and so does
+  `EcoTimetable card`. Through that class:
+  - a table, data table or task list straight inside drops its own border and radius, and sits
+    under a hairline;
+  - the head keeps a 16px gap above it;
+  - a plain table's columns line up with the head.
+- **A dialog's header separates from a scrolled body.** `dlg__h` takes `is-scrolled` once
+  `dlg__body` is scrolled, and the flag resets when the dialog reopens.
+  ([vue-ecosphere#58](https://github.com/bacon-delight/vue-ecosphere/issues/58))
+- **`EcoNumberField` no longer silently clamps a typed figure outside `min`/`max`.** The figure stays
+  as typed, the input is `aria-invalid`, and the field shows a range error in the hint's place. A
+  figure above a non-negative `max` is flagged at once; one below `min` once the field is left.
+
+### Added
+
+- `EcoNumberField` `clamp` (pull a figure to the nearest bound on blur, as before) and `rangeError`
+  (custom range message; `error` still wins).
+
+### Changed
+
+- `EcoCard flush` no longer writes an inline `padding: 0`; a `bodyStyle` is passed through as is.
+- Tests: parity cases for the range error, `rangeError`, `clamp` and caller error; NumberField and
+  Dialog behaviour tests ported from vue-ecosphere; the flush card asserts the class.
+
 ## 1.12.3 — 2026-12-20
 
 The stylesheet of [vue-ecosphere 1.12.3](https://github.com/bacon-delight/vue-ecosphere/releases/tag/v1.12.3)

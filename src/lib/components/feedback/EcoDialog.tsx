@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "../../internal/cx";
 import { Portal } from "../../internal/Portal";
 import { useModalOverlay } from "../../internal/overlay";
@@ -127,6 +127,12 @@ export function EcoDialog({
 		onConfirm?.();
 	};
 
+	/* Once the body scrolls, the header takes a divider so scrolled content never reads as running under the title. */
+	const [scrolled, setScrolled] = useState(false);
+	useEffect(() => {
+		if (open) setScrolled(false);
+	}, [open]);
+
 	const { rendered, shown } = useModalOverlay(open, panel, { onEscape: dismiss, skipInitial: ".dlg__x" });
 
 	const hasNote = hasNode(note);
@@ -146,7 +152,7 @@ export function EcoDialog({
 						aria-describedby={hasSubtitle ? subtitleId : undefined}
 						tabIndex={-1}
 					>
-						<div className="dlg__h">
+						<div className={cx("dlg__h", { "is-scrolled": scrolled })}>
 							<h2 id={titleId} className="dlg__t">
 								{title}
 							</h2>
@@ -161,7 +167,11 @@ export function EcoDialog({
 								</button>
 							)}
 						</div>
-						{children != null && <div className="dlg__body">{children}</div>}
+						{children != null && (
+							<div className="dlg__body" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
+								{children}
+							</div>
+						)}
 						{hasFooter && (
 							<div className={cx("dlg__f", { "dlg__f--end": !hasNote && !renderFooter })}>
 								{hasNote && <p className="dlg__n">{note}</p>}

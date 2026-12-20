@@ -142,7 +142,7 @@ export function EcoTimetable({ days, rows, events = [], slots = [], now = null, 
 
 	const shell: ReactNode = card ? (
 		<div className="card">
-			<div className="card__body" style={{ padding: 0 }}>
+			<div className="card__body card__body--flush">
 				{grid}
 			</div>
 		</div>

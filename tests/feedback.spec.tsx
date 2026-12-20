@@ -203,6 +203,33 @@ describe("EcoMenu", () => {
 /* ── Dialog ───────────────────────────────────────────────────────────────── */
 
 describe("EcoDialog", () => {
+	it("divides the header from the body once the body scrolls, and resets on reopen", async () => {
+		const ui = (open: boolean) => (
+			<EcoDialog open={open} title="New assessment">
+				<p>Long form</p>
+			</EcoDialog>
+		);
+		const r = render(ui(true));
+		await flush();
+		const head = () => q(".dlg__h");
+		const body = q<HTMLElement>(".dlg__body");
+		expect(head().classList.contains("is-scrolled")).toBe(false);
+		body.scrollTop = 80;
+		fireEvent.scroll(body);
+		expect(head().classList.contains("is-scrolled")).toBe(true);
+		body.scrollTop = 0;
+		fireEvent.scroll(body);
+		expect(head().classList.contains("is-scrolled")).toBe(false);
+		body.scrollTop = 80;
+		fireEvent.scroll(body);
+		r.rerender(ui(false));
+		await flush();
+		r.rerender(ui(true));
+		await flush();
+		expect(head().classList.contains("is-scrolled")).toBe(false);
+		r.unmount();
+	});
+
 	it("follows open, renders dlg + dlgscrim in body, and closes on Escape", async () => {
 		function Host({ initial }: { initial: boolean }) {
 			const [open, setOpen] = useState(initial);

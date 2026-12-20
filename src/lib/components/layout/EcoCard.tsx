@@ -13,7 +13,7 @@ export interface EcoCardProps extends Omit<HTMLAttributes<HTMLElement>, "title">
 	as?: "h2" | "h3" | "h4";
 	/** Element to render. */
 	tag?: ElementType;
-	/** Drop the body padding (tables, timetables and charts that run to the edge). */
+	/** Drop the body padding (`card__body--flush`) for tables, timetables and charts that run to the edge. A table, data table or task list straight inside drops its own frame and shares the card's. */
 	flush?: boolean;
 	/**
 	 * Grow to the bottom of the window when the page is short, for a screen that only shows this
@@ -83,7 +83,7 @@ export function EcoCard({
 					{actions}
 				</div>
 			)}
-			<div className="card__body" style={flush ? { ...bodyStyle, padding: 0 } : bodyStyle}>
+			<div className={cx("card__body", { "card__body--flush": flush })} style={bodyStyle}>
 				{children}
 			</div>
 			{footer != null && footer !== false && <div className={cx("card__foot", { "card__foot--flush": flushFooter })}>{footer}</div>}
